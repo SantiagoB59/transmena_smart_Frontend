@@ -981,6 +981,177 @@
     </div>
 
 
+    <!-- ======================================================= -->
+    <!-- PROGRAMADO VS REALIZADO -->
+    <!-- ======================================================= -->
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 mb-8">
+
+      <div class="mb-5">
+
+        <h3 class="text-lg font-bold text-gray-800">
+          Programado vs realizado
+        </h3>
+
+        <p class="text-sm text-gray-500 mt-1">
+          Programados = alertas del período · Realizados = mantenimientos registrados en el período
+        </p>
+
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <div
+          *ngFor="let tipo of ['preventivo', 'correctivo', 'inspecciones']"
+          class="border border-gray-200 rounded-xl p-4">
+
+          <div class="flex items-center justify-between gap-3">
+
+            <h4 class="font-semibold text-gray-700">
+
+              {{
+                tipo === 'preventivo'
+                  ? 'Mantenimiento preventivo'
+                  : (tipo === 'correctivo'
+                      ? 'Mantenimiento correctivo'
+                      : 'Inspecciones')
+              }}
+
+            </h4>
+
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm font-bold">
+              {{ programadoVsRealizado[tipo].realizados }} / {{ programadoVsRealizado[tipo].programados }}
+            </span>
+
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mt-4">
+
+            <div class="bg-blue-50 rounded-lg p-3 text-center">
+
+              <p class="text-xs text-blue-700 uppercase font-semibold">
+                Programados
+              </p>
+
+              <p class="text-xl font-bold text-blue-900">
+                {{ programadoVsRealizado[tipo].programados }}
+              </p>
+
+            </div>
+
+            <div class="bg-green-50 rounded-lg p-3 text-center">
+
+              <p class="text-xs text-green-700 uppercase font-semibold">
+                Realizados
+              </p>
+
+              <p class="text-xl font-bold text-green-900">
+                {{ programadoVsRealizado[tipo].realizados }}
+              </p>
+
+            </div>
+
+          </div>
+
+          <p class="text-xs text-gray-500 mt-3">
+            Diferencia:
+            <span class="font-semibold">
+              {{ programadoVsRealizado[tipo].diferencia }}
+            </span>
+          </p>
+
+          <details class="mt-3">
+
+            <summary class="cursor-pointer text-sm font-semibold text-blue-600">
+              Ver programados
+            </summary>
+
+            <ul class="mt-2 space-y-2 text-xs">
+
+              <li
+                *ngFor="let r of programadoVsRealizado[tipo].programados_lista"
+                class="border-b border-gray-100 pb-1">
+
+                <span class="font-medium">
+                  {{ r.activo }} · {{ r.mantenimiento }}
+                </span>
+
+                <span class="text-gray-500">
+                  · {{ r.fecha | date:'dd/MM/yyyy' }}
+                </span>
+
+                <span
+                  class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [class.bg-green-100]="r.tiene_realizacion"
+                  [class.text-green-800]="r.tiene_realizacion"
+                  [class.bg-red-100]="!r.tiene_realizacion"
+                  [class.text-red-800]="!r.tiene_realizacion">
+
+                  {{ r.tiene_realizacion ? 'Con realización' : 'Sin realización' }}
+
+                </span>
+
+              </li>
+
+              <li *ngIf="!programadoVsRealizado[tipo].programados_lista.length"
+                  class="text-gray-400">
+                Sin registros.
+              </li>
+
+            </ul>
+
+          </details>
+
+          <details class="mt-3">
+
+            <summary class="cursor-pointer text-sm font-semibold text-green-600">
+              Ver realizados
+            </summary>
+
+            <ul class="mt-2 space-y-2 text-xs">
+
+              <li
+                *ngFor="let r of programadoVsRealizado[tipo].realizados_lista"
+                class="border-b border-gray-100 pb-1">
+
+                <span class="font-medium">
+                  {{ r.activo }} · {{ r.mantenimiento }}
+                </span>
+
+                <span class="text-gray-500">
+                  · {{ (r.fecha_registro || r.fecha) | date:'dd/MM/yyyy' }}
+                  · {{ r.km }} km
+                  · {{ r.proveedor || 'Sin proveedor' }}
+                </span>
+
+                <span
+                  class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  [class.bg-green-100]="r.corresponde_programado"
+                  [class.text-green-800]="r.corresponde_programado"
+                  [class.bg-yellow-100]="!r.corresponde_programado"
+                  [class.text-yellow-800]="!r.corresponde_programado">
+
+                  {{ r.corresponde_programado ? 'Programado' : 'Sin programación' }}
+
+                </span>
+
+              </li>
+
+              <li *ngIf="!programadoVsRealizado[tipo].realizados_lista.length"
+                  class="text-gray-400">
+                Sin registros.
+              </li>
+
+            </ul>
+
+          </details>
+
+        </div>
+
+      </div>
+
+    </div>
+
 
     <!-- ======================================================= -->
     <!-- INDICADORES -->

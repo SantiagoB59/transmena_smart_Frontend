@@ -176,6 +176,38 @@ export class ReportesComponent implements OnInit {
 
   };
 
+  // =====================================================
+  // PROGRAMADO VS REALIZADO EN EL PERÍODO
+  // =====================================================
+
+  programadoVsRealizado: any = {
+
+    preventivo: {
+      programados: 0,
+      realizados: 0,
+      diferencia: 0,
+      programados_lista: [] as any[],
+      realizados_lista: [] as any[]
+    },
+
+    correctivo: {
+      programados: 0,
+      realizados: 0,
+      diferencia: 0,
+      programados_lista: [] as any[],
+      realizados_lista: [] as any[]
+    },
+
+    inspecciones: {
+      programados: 0,
+      realizados: 0,
+      diferencia: 0,
+      programados_lista: [] as any[],
+      realizados_lista: [] as any[]
+    }
+
+  };
+
   gruposRegistros: any = {
 
     preventivo: [] as any[],
@@ -936,6 +968,58 @@ export class ReportesComponent implements OnInit {
 
         };
 
+        const comparacion =
+          resp?.programado_vs_realizado ?? {};
+
+        this.programadoVsRealizado = {
+
+          preventivo: {
+
+            programados:
+              comparacion?.preventivo?.programados ?? 0,
+            realizados:
+              comparacion?.preventivo?.realizados ?? 0,
+            diferencia:
+              comparacion?.preventivo?.diferencia ?? 0,
+            programados_lista:
+              comparacion?.preventivo?.programados_lista ?? [],
+            realizados_lista:
+              comparacion?.preventivo?.realizados_lista ?? []
+
+          },
+
+          correctivo: {
+
+            programados:
+              comparacion?.correctivo?.programados ?? 0,
+            realizados:
+              comparacion?.correctivo?.realizados ?? 0,
+            diferencia:
+              comparacion?.correctivo?.diferencia ?? 0,
+            programados_lista:
+              comparacion?.correctivo?.programados_lista ?? [],
+            realizados_lista:
+              comparacion?.correctivo?.realizados_lista ?? []
+
+          },
+
+          inspecciones: {
+
+            programados:
+              comparacion?.inspecciones?.programados ?? 0,
+            realizados:
+              comparacion?.inspecciones?.realizados ?? 0,
+            diferencia:
+              comparacion?.inspecciones?.diferencia ?? 0,
+            programados_lista:
+              comparacion?.inspecciones?.programados_lista ?? [],
+            realizados_lista:
+              comparacion?.inspecciones?.realizados_lista ?? []
+
+          }
+
+        };
+
         this.gruposRegistros = {
 
           preventivo:
@@ -1059,6 +1143,34 @@ export class ReportesComponent implements OnInit {
             reportados: [],
             ejecutados: [],
             pendientes: []
+          }
+
+        };
+
+        this.programadoVsRealizado = {
+
+          preventivo: {
+            programados: 0,
+            realizados: 0,
+            diferencia: 0,
+            programados_lista: [],
+            realizados_lista: []
+          },
+
+          correctivo: {
+            programados: 0,
+            realizados: 0,
+            diferencia: 0,
+            programados_lista: [],
+            realizados_lista: []
+          },
+
+          inspecciones: {
+            programados: 0,
+            realizados: 0,
+            diferencia: 0,
+            programados_lista: [],
+            realizados_lista: []
           }
 
         };
