@@ -131,13 +131,15 @@
 
             <th>Soporte</th>
 
+            <th>Acciones</th>
+
           </tr>
 
         </thead>
 
         <tbody>
 
-  <tr *ngFor="let m of mantenimientos" class="table-row">
+  <tr *ngFor="let m of mantenimientos | paginate:page:pageSize" class="table-row">
 
     <!-- MAQUINARIA -->
     <td>
@@ -201,7 +203,7 @@
     <td>
 
       <a *ngIf="m.soporte"
-         [href]="'https://transmenasmart.com/' + m.soporte"
+         [href]="apiUrl + '/' + m.soporte"
          target="_blank"
          class="action-link">
 
@@ -216,11 +218,32 @@
 
     </td>
 
+    <!-- ACCIONES -->
+    <td>
+      <div class="flex gap-3 justify-center">
+        <button
+          type="button"
+          class="btn-icon btn-icon-edit"
+          (click)="abrirModalEditar(m)"
+          title="Editar mantenimiento">
+          <i class="fas fa-edit"></i>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon btn-icon-delete"
+          (click)="eliminarMantenimiento(m)"
+          title="Eliminar mantenimiento">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+    </td>
+
   </tr>
 
   <tr *ngIf="mantenimientos.length === 0">
 
-    <td colspan="9" class="empty-row">
+    <td colspan="10" class="empty-row">
 
       <i class="fas fa-tools"></i><br>
 
@@ -235,6 +258,15 @@
       </table>
 
     </div>
+
+    <app-pagination
+      [total]="mantenimientos.length"
+      [page]="page"
+      [pageSize]="pageSize"
+      label="mantenimientos"
+      (pageChange)="page = $event"
+      (pageSizeChange)="pageSize = $event">
+    </app-pagination>
 
   </div>
 

@@ -1,6 +1,6 @@
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from 'src/environment/environment';
@@ -52,6 +52,7 @@ export class PlanItemService {
   }
 
   delete(id: number): Observable<{ msg: string }> {
-    return this.http.delete<{ msg: string }>(`${this.api}/${id}`);
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete<{ msg: string }>(`${this.api}/${id}`, { headers });
   }
 }

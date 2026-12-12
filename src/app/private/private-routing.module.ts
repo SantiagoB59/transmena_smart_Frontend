@@ -18,6 +18,8 @@ import { InspeccionMensualComponent } from './inspeccion-mensual/inspeccion-mens
 import { VerificacionKmModalComponent } from './verificacion-km-modal/verificacion-km-modal.component';
 import { VerificacionKmComponent } from './verificacion-km/verificacion-km.component';
 import { MantenimientosMaquinariaComponent } from './mantenimientos-maquinaria/mantenimientos-maquinaria.component';
+import { AsociacionesComponent } from './asociaciones/asociaciones.component';
+import { AuditoriaComponent } from './auditoria/auditoria.component';
 
 const routes: Routes = [
   {
@@ -42,6 +44,8 @@ const routes: Routes = [
       {path: 'inspeccion-mensual/:tipo/:id',component: InspeccionMensualComponent},
       { path: 'verificacion-km', component: VerificacionKmComponent },
       { path: 'mantenimiento-maquinaria', component: MantenimientosMaquinariaComponent },
+      { path: 'asociaciones', component: AsociacionesComponent },
+      { path: 'auditoria', component: AuditoriaComponent },
     ]
   }
 ];

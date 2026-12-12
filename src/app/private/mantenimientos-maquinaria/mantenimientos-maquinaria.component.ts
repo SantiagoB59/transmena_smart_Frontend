@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import Swal from 'sweetalert2';
 
 import { MantenimientoService } from 'src/app/services/mantenimiento.service';
+import { environment } from 'src/environment/environment';
 
 @Component({
   selector: 'app-mantenimientos-maquinaria',
@@ -9,11 +11,15 @@ import { MantenimientoService } from 'src/app/services/mantenimiento.service';
 })
 export class MantenimientosMaquinariaComponent implements OnInit {
 
+  readonly apiUrl = environment.apiUrl;
+
   // =========================
   // LISTADO
   // =========================
   mantenimientos: any[] = [];
   loading = false;
+  page = 1;
+  pageSize = 10;
 
   // =========================
   // FILTROS
@@ -27,6 +33,7 @@ export class MantenimientosMaquinariaComponent implements OnInit {
   // MODAL
   // =========================
   showModal = false;
+  editandoId: number | null = null;
 
   // =========================
   // DATA
@@ -91,6 +98,7 @@ export class MantenimientosMaquinariaComponent implements OnInit {
   cargarDatos(): void {
 
     this.loading = true;
+    this.page = 1;
 
     this.mantenimientoService.listarMaquinaria({
 
@@ -153,6 +161,7 @@ export class MantenimientosMaquinariaComponent implements OnInit {
   abrirModal(): void {
 
     this.showModal = true;
+    this.editandoId = null;
 
     this.busquedaMaquinaria = '';
 
@@ -182,12 +191,95 @@ export class MantenimientosMaquinariaComponent implements OnInit {
 
   }
 
+  abrirModalEditar(m: any): void {
+
+    this.showModal = true;
+    this.editandoId = m.id;
+    this.archivoSeleccionado = null;
+
+    this.maquinariaSeleccionada = m.maquinaria || null;
+    this.busquedaMaquinaria = m.maquinaria?.codigo || '';
+
+    this.planSeleccionado = {
+      plan_item: m.plan_item || null,
+      maquinaria_plan_item_id: m.maquinaria_plan_item_id,
+    };
+
+    this.busquedaPlan = m.plan_item?.nombre || '';
+
+    this.nuevo = {
+      maquinaria_id: m.maquinaria_id,
+      maquinaria_plan_item_id: m.maquinaria_plan_item_id,
+      fecha: (m.fecha || '').toString().slice(0, 10),
+      horas: m.horas,
+      tipo: m.tipo || 'PR',
+      proveedor: m.proveedor || '',
+      costo: m.costo,
+      lugar: m.lugar || '',
+      responsable: m.responsable || '',
+      observaciones: m.observaciones || ''
+    };
+
+    if (m.maquinaria_id) {
+      this.mantenimientoService
+        .getPlanPorMaquinaria(m.maquinaria_id)
+        .subscribe({
+          next: (res) => this.planItems = res || [],
+          error: () => this.planItems = []
+        });
+    }
+  }
+
+  eliminarMantenimiento(m: any): void {
+
+    Swal.fire({
+      icon: 'warning',
+      title: 'Eliminar mantenimiento',
+      html: `
+        <p>Se eliminará el mantenimiento de
+        <b>${m.maquinaria?.codigo || m.maquinaria_id}</b>
+        del <b>${m.fecha}</b>.</p>
+        <p style="color:#dc2626;font-size:12px;">
+          Esta acción no se puede deshacer.
+        </p>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b',
+      reverseButtons: true
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+
+      this.mantenimientoService.eliminarMaquinaria(m.id).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Mantenimiento eliminado',
+            timer: 1600,
+            showConfirmButton: false
+          });
+          this.cargarDatos();
+        },
+        error: (err) => {
+          Swal.fire(
+            'Error',
+            err?.error?.error || 'No se pudo eliminar el mantenimiento',
+            'error'
+          );
+        }
+      });
+    });
+  }
+
   // =========================
   // CERRAR MODAL
   // =========================
   cerrarModal(): void {
 
     this.showModal = false;
+    this.editandoId = null;
 
     this.archivoSeleccionado = null;
 
@@ -432,78 +524,110 @@ seleccionarPlan(p: any): void {
   guardar(): void {
 
     if (!this.nuevo.maquinaria_id) {
-
-      return alert('Seleccione una maquinaria');
-
+      Swal.fire('Falta la maquinaria', 'Seleccione una maquinaria.', 'warning');
+      return;
     }
 
     if (!this.nuevo.maquinaria_plan_item_id) {
-
-      return alert('Seleccione un mantenimiento');
-
+      Swal.fire('Falta el mantenimiento', 'Seleccione un mantenimiento.', 'warning');
+      return;
     }
 
     if (!this.nuevo.fecha) {
-
-      return alert('Seleccione la fecha');
-
+      Swal.fire('Falta la fecha', 'Seleccione la fecha.', 'warning');
+      return;
     }
 
     if (!this.nuevo.horas) {
-
-      return alert('Ingrese las horas');
-
+      Swal.fire('Faltan las horas', 'Ingrese las horas.', 'warning');
+      return;
     }
+
+    Swal.fire({
+      icon: 'question',
+      title: this.editandoId
+        ? 'Actualizar mantenimiento'
+        : 'Registrar mantenimiento',
+      html: `
+        <div style="text-align:left;font-size:14px;">
+          <p><b>Maquinaria:</b> ${this.maquinariaSeleccionada?.codigo || ''}</p>
+          <p><b>Plan:</b> ${this.planSeleccionado?.plan_item?.nombre || ''}</p>
+          <p><b>Fecha:</b> ${this.nuevo.fecha}</p>
+          <p><b>Horas:</b> ${this.nuevo.horas}</p>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: this.editandoId ? 'Sí, actualizar' : 'Sí, registrar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#2563eb',
+      cancelButtonColor: '#64748b',
+      reverseButtons: true
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+
+      this.enviar();
+    });
+  }
+
+  private enviar(): void {
+
+    const editando = !!this.editandoId;
+
+    const peticion = this.editandoId
+      ? this.mantenimientoService.actualizarMaquinaria(
+          this.editandoId,
+          {
+            fecha: this.nuevo.fecha,
+            horas: this.nuevo.horas,
+            tipo: this.nuevo.tipo,
+            proveedor: this.nuevo.proveedor,
+            costo: this.nuevo.costo,
+            lugar: this.nuevo.lugar,
+            responsable: this.nuevo.responsable,
+            observaciones: this.nuevo.observaciones
+          }
+        )
+      : this.mantenimientoService.crearMaquinaria(this.construirFormData());
+
+    peticion.subscribe({
+      next: () => {
+        this.cerrarModal();
+        this.cargarDatos();
+
+        Swal.fire({
+          icon: 'success',
+          title: editando
+            ? 'Mantenimiento actualizado'
+            : 'Mantenimiento registrado',
+          timer: 1700,
+          showConfirmButton: false
+        });
+      },
+      error: (err) => {
+        Swal.fire(
+          'Error',
+          err?.error?.error || 'No se pudo guardar el mantenimiento',
+          'error'
+        );
+      }
+    });
+  }
+
+  private construirFormData(): FormData {
 
     const formData = new FormData();
 
     Object.keys(this.nuevo).forEach(key => {
-
       formData.append(
-
         key,
-
         this.nuevo[key] ?? ''
-
       );
-
     });
 
     if (this.archivoSeleccionado) {
-
-      formData.append(
-
-        'soporte',
-
-        this.archivoSeleccionado
-
-      );
-
+      formData.append('soporte', this.archivoSeleccionado);
     }
 
-    this.mantenimientoService
-      .crearMaquinaria(formData)
-      .subscribe({
-
-        next: () => {
-
-          this.cerrarModal();
-
-          this.cargarDatos();
-
-        },
-
-        error: (err) => {
-
-          console.error(err);
-
-          alert(
-            'Error guardando mantenimiento'
-          );
-
-        }
-
-      });
-
+    return formData;
   }
 }

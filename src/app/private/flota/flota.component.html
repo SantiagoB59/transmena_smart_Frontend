@@ -3,15 +3,17 @@
   <div class="">
 
     <!-- HEADER -->
-    <header class="mb-6">
+    <header class="page-header">
 
-      <h2 class="text-3xl font-black text-slate-800 tracking-tight">
-        Gestión de mantenimientos
-      </h2>
+      <div>
+        <h2 class="page-title">
+          Gestión de mantenimientos
+        </h2>
 
-      <p class="text-slate-500 italic font-medium">
-        Control operativo de vehículos y maquinaria.
-      </p>
+        <p class="page-subtitle">
+          Control operativo de vehículos y maquinaria.
+        </p>
+      </div>
 
     </header>
 
@@ -175,7 +177,7 @@
             </tr>
 
             <!-- DATA -->
-            <tr *ngFor="let item of flotaFiltrada; trackBy: trackById" class="hover:bg-slate-50 transition">
+            <tr *ngFor="let item of flotaFiltrada | paginate:page:pageSize; trackBy: trackById" class="hover:bg-slate-50 transition">
 
               <!-- IDENTIFICADOR -->
               <td class="p-6">
@@ -254,6 +256,15 @@
         </table>
 
       </div>
+
+      <app-pagination
+        [total]="flotaFiltrada.length"
+        [page]="page"
+        [pageSize]="pageSize"
+        label="registros"
+        (pageChange)="page = $event"
+        (pageSizeChange)="pageSize = $event">
+      </app-pagination>
 
     </div>
 

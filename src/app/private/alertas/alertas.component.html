@@ -4,13 +4,13 @@
 <!-- HEADER -->
 <!-- ================================================= -->
 
-<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6 mb-8">
+<header class="page-header">
 
   <div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 flex-wrap">
 
-      <h1 class="text-3xl font-black text-slate-800 tracking-tight">
+      <h1 class="page-title">
         Centro de Alertas
       </h1>
 
@@ -25,7 +25,7 @@
 
     </div>
 
-    <p class="mt-2 text-slate-500 italic">
+    <p class="page-subtitle">
       Supervisión en tiempo real de vehículos, maquinaria y mantenimientos.
     </p>
 
@@ -36,7 +36,7 @@
     <button
       (click)="ejecutarMotor()"
       [disabled]="ejecutandoMotor"
-      class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition">
+      class="btn-primary disabled:opacity-50">
 
       <i class="fas fa-cogs mr-2"></i>
 
@@ -46,7 +46,7 @@
 
     <button
       (click)="cargarTodo()"
-      class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition">
+      class="btn-secondary">
 
       <i class="fas fa-sync-alt mr-2"></i>
 
@@ -56,7 +56,7 @@
 
   </div>
 
-</div>
+</header>
 
 <!-- ================================================= -->
 <!-- TARJETAS -->
@@ -495,49 +495,14 @@
       </div>
     </div>
 
-    <div *ngIf="totalPaginas > 1"
-      class="flex flex-col lg:flex-row items-center justify-between gap-4 px-6 py-5 border-t bg-gray-50">
-
-      <div class="text-sm text-gray-500">
-        Mostrando
-        <span class="font-bold text-gray-700">
-          {{ (paginaActual - 1) * itemsPorPagina + 1 }}
-        </span>
-        -
-        <span class="font-bold text-gray-700">
-          {{ getFinPagina() }}
-        </span>
-        de
-        <span class="font-bold text-gray-700">
-          {{ alertas.length }}
-        </span>
-        alertas
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap justify-center">
-
-        <button (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1"
-          class="px-4 py-2 rounded-lg border bg-white hover:bg-gray-100 disabled:opacity-40">
-          ←
-        </button>
-
-        <button *ngFor="let pagina of paginas" (click)="cambiarPagina(pagina)"
-          class="w-10 h-10 rounded-lg font-semibold transition" [ngClass]="
-            pagina === paginaActual
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border hover:bg-gray-100'
-          ">
-          {{ pagina }}
-        </button>
-
-        <button (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas"
-          class="px-4 py-2 rounded-lg border bg-white hover:bg-gray-100 disabled:opacity-40">
-          →
-        </button>
-
-      </div>
-
-    </div>
+    <app-pagination
+      [total]="alertas.length"
+      [page]="paginaActual"
+      [pageSize]="itemsPorPagina"
+      label="alertas"
+      (pageChange)="cambiarPagina($event)"
+      (pageSizeChange)="cambiarPageSize($event)">
+    </app-pagination>
 
   </div>
 

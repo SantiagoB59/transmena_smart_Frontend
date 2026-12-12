@@ -2,17 +2,17 @@
 
     <div>
 
-        <header class="mb-6">
+        <header class="page-header">
 
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
                 <div>
 
-                    <h2 class="text-3xl font-black text-slate-800 tracking-tight">
+                    <h2 class="page-title">
                         Inspecciones mensuales
                     </h2>
 
-                    <p class="text-slate-500 italic font-medium">
+                    <p class="page-subtitle">
                         Gestión documental de inspecciones del equipo.
                     </p>
 
@@ -20,16 +20,14 @@
 
                 <div class="flex gap-3">
 
-                    <button (click)="volver()"
-                        class="bg-slate-200 hover:bg-slate-300 transition rounded-xl px-5 py-3 font-bold text-slate-700">
+                    <button (click)="volver()" class="btn-secondary">
 
                         <i class="fas fa-arrow-left mr-2"></i>
                         Volver
 
                     </button>
 
-                    <button (click)="abrirModal()"
-                        class="bg-red-600 hover:bg-red-700 transition rounded-xl px-5 py-3 font-bold text-white">
+                    <button (click)="abrirModal()" class="btn-primary">
 
                         <i class="fas fa-upload mr-2"></i>
                         Nueva inspección
@@ -147,7 +145,7 @@
 
                     <tbody class="divide-y divide-slate-100">
 
-                        <tr *ngFor="let item of inspecciones" class="hover:bg-slate-50 transition">
+                        <tr *ngFor="let item of inspecciones | paginate:page:pageSize" class="hover:bg-slate-50 transition">
 
                             <!-- FECHA -->
 
@@ -265,6 +263,15 @@
                 </div>
 
             </div>
+
+            <app-pagination
+              [total]="inspecciones.length"
+              [page]="page"
+              [pageSize]="pageSize"
+              label="inspecciones"
+              (pageChange)="page = $event"
+              (pageSizeChange)="pageSize = $event">
+            </app-pagination>
 
         </div>
 

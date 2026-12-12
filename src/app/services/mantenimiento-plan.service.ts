@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 @Injectable({
@@ -35,9 +35,12 @@ export class MantenimientoPlanService {
     data: any
   ): Observable<any> {
 
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
     return this.http.post(
       `${this.api}/api/vehiculos/${vehicleId}/plan/correctivo`,
-      data
+      data,
+      { headers }
     );
   }
 
@@ -46,6 +49,40 @@ export class MantenimientoPlanService {
     return this.http.put(
       `${this.api}/api/plan/${id}/completar`,
       {}
+    );
+  }
+
+  actualizarPlanVehiculo(id: number, data: any): Observable<any> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.put(
+      `${this.api}/api/plan/vehiculo/${id}`,
+      data,
+      { headers }
+    );
+  }
+
+  eliminarPlanVehiculo(id: number): Observable<any> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete(
+      `${this.api}/api/plan/vehiculo/${id}`,
+      { headers }
+    );
+  }
+
+  actualizarPlanMaquinaria(id: number, data: any): Observable<any> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.put(
+      `${this.api}/api/plan/maquinaria/${id}`,
+      data,
+      { headers }
+    );
+  }
+
+  eliminarPlanMaquinaria(id: number): Observable<any> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete(
+      `${this.api}/api/plan/maquinaria/${id}`,
+      { headers }
     );
   }
 

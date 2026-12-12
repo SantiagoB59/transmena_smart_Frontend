@@ -1,24 +1,43 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
+
+  constructor(private router: Router) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
     const token = localStorage.getItem('token');
 
-    if (token) {
-      const cloned = req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`
+    const peticion = token
+      ? req.clone({
+          setHeaders: {
+            Authorization: `Bearer ${token}`
+          }
+        })
+      : req;
+
+    return next.handle(peticion).pipe(
+      catchError((error) => {
+
+        // Token vencido, inválido o de otro ambiente:
+        // se limpia la sesión y se vuelve al login.
+        if (
+          error?.status === 401 &&
+          !req.url.includes('/api/auth/login') &&
+          !req.url.includes('/api/auth/register')
+        ) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          this.router.navigate(['/login']);
         }
-      });
 
-      return next.handle(cloned);
-    }
-
-    return next.handle(req);
+        return throwError(() => error);
+      })
+    );
   }
 }

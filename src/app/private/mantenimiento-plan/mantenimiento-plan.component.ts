@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import Swal from 'sweetalert2';
 
 import { MantenimientoPlanService } from '../../services/mantenimiento-plan.service';
 import { VehiculoService } from '../../services/vehiculo.service';
@@ -71,6 +72,8 @@ export class MantenimientoPlanComponent implements OnInit {
   maquinaria: any = null;
 
   planes: PlanVehiculo[] = [];
+  page = 1;
+  pageSize = 10;
 
   planItems: any[] = [];
 
@@ -78,6 +81,7 @@ export class MantenimientoPlanComponent implements OnInit {
   // MODAL
   // =========================
   showModal = false;
+  editandoPlanId = 0;
 
   // =========================
   // FORM
@@ -237,6 +241,7 @@ export class MantenimientoPlanComponent implements OnInit {
 
         next: (res) => {
           this.planes = res;
+          this.page = 1;
         },
 
         error: (err) => {
@@ -256,6 +261,7 @@ export class MantenimientoPlanComponent implements OnInit {
 
         next: (res) => {
           this.planes = res;
+          this.page = 1;
         },
 
         error: (err) => {
@@ -288,12 +294,107 @@ export class MantenimientoPlanComponent implements OnInit {
   abrirModal(): void {
 
     if (this.tipo === 'vehiculo' && this.vehiculoBloqueado()) {
-      alert('Vehículo inactivo: no se pueden crear planes ni alertas');
+      Swal.fire(
+        'Vehículo bloqueado',
+        'El vehículo está inactivo o congelado: no se pueden crear planes ni alertas.',
+        'warning'
+      );
+      return;
+    }
+
+    if (
+      this.tipo === 'maquinaria'
+      && this.maquinaria
+      && this.maquinaria.sistema_activo === false
+    ) {
+      Swal.fire(
+        'Maquinaria congelada',
+        'Reactívela antes de crear planes de mantenimiento.',
+        'warning'
+      );
       return;
     }
 
     this.resetForm();
+    this.editandoPlanId = 0;
     this.showModal = true;
+  }
+
+  abrirModalEditarPlan(p: any): void {
+
+    this.editandoPlanId = p.id;
+    this.showModal = true;
+
+    this.plan_item_id = p.plan_item_id || p.plan_item?.id || 0;
+
+    this.tipo_control = (
+      p.tipo_control || (this.tipo === 'maquinaria' ? 'HORAS' : 'KM')
+    ) as any;
+
+    this.frecuencia_valor = Number(
+      p.frecuencia_horas ?? p.frecuencia_valor ?? 0
+    );
+
+    this.alerta_valor = Number(
+      p.alerta_horas ?? p.alerta_valor ?? 0
+    );
+
+    this.km_realizado = Number(
+      p.ultima_horas ?? p.ultimo_km ?? 0
+    );
+
+    this.esCorrectivo = false;
+    this.notas = '';
+  }
+
+  eliminarPlan(p: any): void {
+
+    Swal.fire({
+      icon: 'warning',
+      title: 'Retirar plan',
+      html: `
+        <p>Se retirará el plan
+        <b>${p.nombre || p.plan_item?.nombre || ''}</b>
+        de ${this.tipo === 'vehiculo' ? 'este vehículo' : 'esta maquinaria'}.</p>
+        <p style="color:#64748b;font-size:12px;">
+          El historial de mantenimientos se conserva.
+        </p>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Sí, retirar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b',
+      reverseButtons: true
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+
+      const peticion = this.tipo === 'vehiculo'
+        ? this.service.eliminarPlanVehiculo(p.id)
+        : this.service.eliminarPlanMaquinaria(p.id);
+
+      peticion.subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Plan retirado',
+            timer: 1600,
+            showConfirmButton: false
+          });
+
+          this.tipo === 'vehiculo'
+            ? this.cargarPlanesVehiculo()
+            : this.cargarPlanesMaquinaria();
+        },
+        error: (err) => {
+          Swal.fire(
+            'Error',
+            err?.error?.error || 'No se pudo retirar el plan',
+            'error'
+          );
+        }
+      });
+    });
   }
 
   // =====================================
@@ -306,12 +407,14 @@ export class MantenimientoPlanComponent implements OnInit {
     return (
       (this.vehiculo.estado || '').toString().toUpperCase() === 'INACTIVO'
       || this.vehiculo.activo === false
+      || this.vehiculo.sistema_activo === false
     );
   }
 
   cerrarModal(): void {
 
     this.showModal = false;
+    this.editandoPlanId = 0;
 
     this.resetForm();
   }
@@ -383,12 +486,125 @@ export class MantenimientoPlanComponent implements OnInit {
   }
 
   // =====================================
+  // GUARDAR EDICIÓN DE PLAN EXISTENTE
+  // =====================================
+  private guardarEdicionPlan(): void {
+
+    if (this.tipo === 'vehiculo') {
+
+      if (
+        this.tipo_control !== 'DIAS'
+        && (!this.frecuencia_valor || this.frecuencia_valor <= 0)
+      ) {
+        Swal.fire(
+          'Falta la frecuencia',
+          'Ingrese una frecuencia mayor a cero.',
+          'warning'
+        );
+        return;
+      }
+
+      this.service.actualizarPlanVehiculo(
+        this.editandoPlanId,
+        {
+          tipo_control: this.tipo_control,
+          frecuencia_valor: this.frecuencia_valor,
+          alerta_valor: this.alerta_valor,
+          ...(this.km_realizado > 0
+            ? { ultimo_km: this.km_realizado }
+            : {})
+        }
+      ).subscribe({
+        next: () => {
+          this.cerrarModal();
+          this.cargarPlanesVehiculo();
+          Swal.fire({
+            icon: 'success',
+            title: 'Plan actualizado',
+            timer: 1600,
+            showConfirmButton: false
+          });
+        },
+        error: (err) => {
+          Swal.fire(
+            'Error',
+            err?.error?.error || 'No se pudo actualizar el plan',
+            'error'
+          );
+        }
+      });
+
+      return;
+    }
+
+    if (!this.frecuencia_valor || this.frecuencia_valor <= 0) {
+      Swal.fire(
+        'Falta la frecuencia',
+        'Ingrese una frecuencia de horas mayor a cero.',
+        'warning'
+      );
+      return;
+    }
+
+    this.service.actualizarPlanMaquinaria(
+      this.editandoPlanId,
+      {
+        frecuencia_horas: this.frecuencia_valor,
+        alerta_horas: this.alerta_valor,
+        ...(this.km_realizado > 0
+          ? { ultima_horas: this.km_realizado }
+          : {})
+      }
+    ).subscribe({
+      next: () => {
+        this.cerrarModal();
+        this.cargarPlanesMaquinaria();
+        Swal.fire({
+          icon: 'success',
+          title: 'Plan actualizado',
+          timer: 1600,
+          showConfirmButton: false
+        });
+      },
+      error: (err) => {
+        Swal.fire(
+          'Error',
+          err?.error?.error || 'No se pudo actualizar el plan',
+          'error'
+        );
+      }
+    });
+  }
+
+  // =====================================
   // GUARDAR
   // =====================================
   guardar(): void {
 
+    if (this.editandoPlanId) {
+      this.guardarEdicionPlan();
+      return;
+    }
+
     if (this.tipo === 'vehiculo' && this.vehiculoBloqueado()) {
-      alert('Vehículo inactivo: no se pueden crear planes ni alertas');
+      Swal.fire(
+        'Vehículo bloqueado',
+        'El vehículo está inactivo o congelado: no se pueden crear planes ni alertas.',
+        'warning'
+      );
+      return;
+    }
+
+    if (
+      this.tipo === 'maquinaria'
+      && this.maquinaria
+      && this.maquinaria.sistema_activo === false
+    ) {
+      Swal.fire(
+        'Maquinaria congelada',
+        'Reactívela antes de crear planes de mantenimiento.',
+        'warning'
+      );
       return;
     }
 
@@ -405,29 +621,70 @@ export class MantenimientoPlanComponent implements OnInit {
         }
 
         if (!this.km_realizado) {
-          alert('Ingrese el kilometraje cuando se realizó el correctivo');
+          Swal.fire(
+            'Falta el kilometraje',
+            'Ingrese el kilometraje cuando se realizó el correctivo.',
+            'warning'
+          );
           return;
         }
 
-        this.service
-          .registrarCorrectivoVehiculo(this.entityId, {
-            plan_item_id: this.plan_item_id,
-            km_realizado: this.km_realizado,
-            observaciones: this.notas
-          })
-          .subscribe({
+        Swal.fire({
+          icon: 'question',
+          title: 'Registrar correctivo',
+          html: `
+            <div style="text-align:left;font-size:14px;">
+              <p><b>Correctivo:</b> ${this.planItems.find(p => p.id == this.plan_item_id)?.nombre || ''}</p>
+              <p><b>Kilometraje:</b> ${Number(this.km_realizado).toLocaleString()} km</p>
+              <p style="color:#64748b;font-size:12px;margin-top:10px;">
+                Se registrará una sola vez. No recalibra el odómetro ni
+                vuelve a pedirse en los siguientes ciclos.
+              </p>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Sí, registrar',
+          cancelButtonText: 'Cancelar',
+          confirmButtonColor: '#2563eb',
+          cancelButtonColor: '#64748b',
+          reverseButtons: true
+        }).then((confirmacion) => {
 
-            next: () => {
+          if (!confirmacion.isConfirmed) return;
 
-              this.cerrarModal();
+          this.service
+            .registrarCorrectivoVehiculo(this.entityId, {
+              plan_item_id: this.plan_item_id,
+              km_realizado: this.km_realizado,
+              fecha_realizado: new Date().toISOString().slice(0, 10),
+              observaciones: this.notas
+            })
+            .subscribe({
 
-              this.cargarPlanesVehiculo();
-            },
+              next: () => {
 
-            error: (err) => {
-              console.error(err);
-            }
-          });
+                this.cerrarModal();
+
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Correctivo registrado',
+                  timer: 1800,
+                  showConfirmButton: false
+                });
+
+                this.cargarPlanesVehiculo();
+              },
+
+              error: (err) => {
+                Swal.fire(
+                  'No se pudo registrar',
+                  err?.error?.error || 'Intente nuevamente.',
+                  'error'
+                );
+              }
+            });
+
+        });
 
         return;
       }

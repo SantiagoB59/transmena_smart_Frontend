@@ -21,6 +21,8 @@ export interface Vehiculo {
 
   gps_id?: string;
   estado?: EstadoVehiculo;
+  sistema_activo?: boolean;
+  km_estimado?: number;
   notas?: string;
 
   foto_url?: string;
@@ -38,6 +40,7 @@ export interface Vehiculo {
 export interface FlotaStats {
   total: number;
   operativos: number;
+  congelados?: number;
   en_taller: number;
   inactivos: number;
 }

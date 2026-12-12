@@ -1,0 +1,207 @@
+<div class="app-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Asociación tractomula / tanque</h2>
+      <p class="page-subtitle">
+        El kilometraje de la tractomula se traslada automáticamente al tanque
+        asociado para que sus planes de mantenimiento avancen.
+      </p>
+    </div>
+  </header>
+
+  <!-- RESUMEN -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ opciones.cabezotes.length }}</div>
+      <div class="stat-label">Tractomulas disponibles</div>
+    </div>
+
+    <div class="stat-card stat-card--blue">
+      <div class="stat-value">{{ opciones.no_automotores.length }}</div>
+      <div class="stat-label">Tanques disponibles</div>
+    </div>
+
+    <div class="stat-card stat-card--green">
+      <div class="stat-value">{{ asociacionesActivas.length }}</div>
+      <div class="stat-label">Asociaciones activas</div>
+    </div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="table-card">
+
+    <div class="table-card-header">
+      <div>
+        <h3>Nueva asociación</h3>
+        <span>Seleccione la tractomula y el tanque</span>
+      </div>
+    </div>
+
+    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <div>
+        <label>Tractomula (cabezote)</label>
+        <select
+          class="form-input"
+          [(ngModel)]="form.cabezote_id"
+          (ngModelChange)="onCabezoteChange()">
+          <option [ngValue]="null">Seleccione...</option>
+          <option *ngFor="let c of opciones.cabezotes" [ngValue]="c.id">
+            {{ c.placa }} — {{ c.tipo_vehiculo }}
+            ({{ c.km_actual | number }} km)
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Tanque</label>
+        <select class="form-input" [(ngModel)]="form.no_automotor_id">
+          <option [ngValue]="null">Seleccione...</option>
+          <option *ngFor="let t of opciones.no_automotores" [ngValue]="t.id">
+            {{ t.placa }} — {{ t.km_actual | number }} km
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Lectura inicial de la tractomula</label>
+        <input
+          type="number"
+          class="form-input"
+          [(ngModel)]="form.km_cabezote_inicial">
+        <small class="hint">
+          Normalmente es el kilometraje actual de la tractomula.
+        </small>
+      </div>
+
+      <div>
+        <label>Lugar</label>
+        <input
+          type="text"
+          class="form-input"
+          [(ngModel)]="form.lugar"
+          placeholder="Patio, taller, ruta...">
+      </div>
+
+      <div class="md:col-span-2">
+        <label>Observaciones</label>
+        <textarea
+          class="form-input"
+          rows="2"
+          [(ngModel)]="form.observaciones"
+          placeholder="Detalle opcional de la asociación"></textarea>
+      </div>
+
+      <div class="md:col-span-2 flex justify-end">
+        <button class="btn-primary" (click)="crear()">
+          Asociar tanque
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LISTADO -->
+  <div class="table-card">
+
+    <div class="table-card-header">
+      <div>
+        <h3>Asociaciones registradas</h3>
+        <span>{{ asociaciones.length }} registros</span>
+      </div>
+      <button class="btn-secondary" (click)="cargarDatos()">
+        Actualizar
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+
+      <table *ngIf="asociaciones.length">
+
+        <thead>
+          <tr>
+            <th>Tractomula</th>
+            <th>Tanque</th>
+            <th>Km inicial cabezote</th>
+            <th>Última lectura</th>
+            <th>Km acumulado</th>
+            <th>Inicio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let a of asociaciones | paginate:page:pageSize">
+
+            <td class="placa">
+              {{ a.cabezote_placa }}
+              <div class="text-xs text-slate-500">
+                {{ a.cabezote_tipo }}
+              </div>
+            </td>
+
+            <td>
+              {{ a.no_automotor_placa }}
+              <div class="text-xs text-slate-500">
+                {{ a.no_automotor_tipo }}
+              </div>
+            </td>
+
+            <td>{{ a.km_cabezote_inicial | number }}</td>
+            <td>
+              {{ a.ultima_lectura_cabezote != null
+                  ? (a.ultima_lectura_cabezote | number)
+                  : '—' }}
+            </td>
+            <td>
+              <span class="badge badge-warning">
+                {{ a.km_acumulados | number }}
+              </span>
+            </td>
+            <td>{{ a.fecha_inicio | date:'short' }}</td>
+            <td>
+              <span
+                class="badge"
+                [ngClass]="a.activo ? 'badge-operativo' : 'badge-inactivo'">
+                {{ a.activo ? 'ACTIVA' : 'CERRADA' }}
+              </span>
+            </td>
+            <td>
+              <div class="flex gap-2 justify-center" *ngIf="a.activo">
+                <button class="btn-primary" (click)="sincronizar(a)">
+                  Sincronizar
+                </button>
+                <button class="btn-danger" (click)="desasociar(a)">
+                  Desasociar
+                </button>
+              </div>
+              <span *ngIf="!a.activo" class="text-xs text-slate-400">
+                {{ a.fecha_fin | date:'short' }}
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <div class="empty-state" *ngIf="!loading && asociaciones.length === 0">
+        <div class="emoji">🔗</div>
+        <h3>No hay asociaciones registradas</h3>
+        <p>Cree la primera asociación entre una tractomula y un tanque.</p>
+      </div>
+
+    </div>
+
+    <app-pagination
+      [total]="asociaciones.length"
+      [page]="page"
+      [pageSize]="pageSize"
+      (pageChange)="page = $event"
+      (pageSizeChange)="pageSize = $event">
+    </app-pagination>
+  </div>
+</div>

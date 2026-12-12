@@ -207,7 +207,7 @@
 
                         <!-- ITEMS -->
 
-                        <tr *ngFor="let item of filteredItems; let i=index; trackBy: trackById"
+                        <tr *ngFor="let item of filteredItems | paginate:page:pageSize; let i=index; trackBy: trackById"
                             class="transition duration-300 border-b border-gray-100 hover:bg-red-50" [ngClass]="{
                         'bg-white':i%2==0,
                         'bg-gray-50':i%2!=0
@@ -344,6 +344,15 @@
                 </table>
 
             </div>
+
+            <app-pagination
+              [total]="filteredItems.length"
+              [page]="page"
+              [pageSize]="pageSize"
+              label="mantenimientos"
+              (pageChange)="page = $event"
+              (pageSizeChange)="pageSize = $event">
+            </app-pagination>
 
         </div>
     </section>

@@ -30,6 +30,8 @@ export class InspeccionMensualComponent implements OnInit {
   equipo: any = null;
 
   inspecciones: any[] = [];
+  page = 1;
+  pageSize = 10;
 
   loading = false;
 
@@ -109,6 +111,7 @@ export class InspeccionMensualComponent implements OnInit {
   cargarInspecciones(): void {
 
     this.loading = true;
+    this.page = 1;
 
     if (this.tipo === 'vehiculo') {
 

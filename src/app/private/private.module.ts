@@ -26,6 +26,10 @@ import { InspeccionMensualComponent } from './inspeccion-mensual/inspeccion-mens
 import { VerificacionKmModalComponent } from './verificacion-km-modal/verificacion-km-modal.component';
 import { VerificacionKmComponent } from './verificacion-km/verificacion-km.component';
 import { MantenimientosMaquinariaComponent } from './mantenimientos-maquinaria/mantenimientos-maquinaria.component';
+import { AsociacionesComponent } from './asociaciones/asociaciones.component';
+import { AuditoriaComponent } from './auditoria/auditoria.component';
+import { PaginationComponent } from './pagination/pagination.component';
+import { PaginatePipe } from './pagination/paginate.pipe';
 
 @NgModule({
   declarations: [
@@ -46,7 +50,11 @@ import { MantenimientosMaquinariaComponent } from './mantenimientos-maquinaria/m
     InspeccionMensualComponent,
     VerificacionKmModalComponent,
     VerificacionKmComponent,
-    MantenimientosMaquinariaComponent
+    MantenimientosMaquinariaComponent,
+    AsociacionesComponent,
+    AuditoriaComponent,
+    PaginationComponent,
+    PaginatePipe
   ],
   imports: [
     CommonModule,

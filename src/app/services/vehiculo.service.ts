@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { FlotaStats, Vehiculo, EstadoVehiculo } from '../shared/models/vehiculo.model';
@@ -116,12 +116,17 @@ export class VehiculoService {
     return this.http.post(`${this.base}/`, data);
   }
 
-  actualizar(placa: string, data: FormData) {
-    return this.http.put(`${this.base}/${placa}`, data);
+  actualizar(placa: string, data: FormData, detalle?: string) {
+    const headers = detalle
+      ? { 'X-Confirm-Detalle': detalle }
+      : undefined;
+
+    return this.http.put(`${this.base}/${placa}`, data, { headers });
   }
 
   eliminar(placa: string) {
-    return this.http.delete(`${this.base}/${placa}`);
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete(`${this.base}/${placa}`, { headers });
   }
 
   // =========================
@@ -148,10 +153,38 @@ export class VehiculoService {
   }
 
 
-  actualizarKm(placa: string, km: number) {
-    return this.http.patch(`${this.base}/${placa}/km`, null, {
-      params: { km: km.toString() }
-    });
+  actualizarKm(
+    placa: string,
+    km: number,
+    opciones?: {
+      confirmar?: boolean;
+      forzar?: boolean;
+      motivo?: string;
+    }
+  ) {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
+    return this.http.patch(
+      `${this.base}/${placa}/km`,
+      {
+        km,
+        confirmar: opciones?.confirmar ?? false,
+        forzar: opciones?.forzar ?? false,
+        motivo: opciones?.motivo ?? ''
+      },
+      { headers }
+    );
+  }
+
+  validarKm(placa: string, km: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.base}/${placa}/km/validar`,
+      { params: { km: km.toString() } }
+    );
+  }
+
+  getDiagnosticoKm(): Observable<any> {
+    return this.http.get<any>(`${this.base}/verificacion-km/diagnostico`);
   }
 
   getByPlaca(placa: string): Observable<Vehiculo> {
@@ -182,9 +215,22 @@ actualizarEstado(
   placa: string,
   estado: EstadoVehiculo
 ): Observable<any> {
+  const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
   return this.http.patch(
     `${this.base}/${placa}/estado`,
-    { estado }
+    { estado },
+    { headers }
+  );
+}
+
+cambiarSistema(placa: string, habilitado: boolean): Observable<any> {
+  const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
+  return this.http.put(
+    `${this.base}/${placa}/sistema`,
+    { habilitado },
+    { headers }
   );
 }
 

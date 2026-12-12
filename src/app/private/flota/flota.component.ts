@@ -14,6 +14,8 @@ export class FlotaComponent implements OnInit {
   flota: any[] = [];
 
   flotaFiltrada: any[] = [];
+  page = 1;
+  pageSize = 10;
 
   loading = false;
   error = '';
@@ -121,6 +123,7 @@ export class FlotaComponent implements OnInit {
   // =========================
   aplicarFiltros(): void {
 
+    this.page = 1;
     this.flotaFiltrada = this.flota.filter(item => {
 
       const matchSearch = !this.searchTerm ||

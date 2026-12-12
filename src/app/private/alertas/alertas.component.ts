@@ -101,6 +101,7 @@ export class AlertasComponent implements OnInit {
   cargarAlertas(): void {
 
     this.loading = true;
+    this.paginaActual = 1;
 
     this.alertasService
       .listar(this.filtros)
@@ -333,10 +334,24 @@ export class AlertasComponent implements OnInit {
   // LÓGICA DE PAGINACIÓN
   // =====================================================
   actualizarPaginacion(): void {
-    this.totalPaginas = Math.ceil(this.alertas.length / this.itemsPorPagina);
+    this.totalPaginas = Math.max(
+      1,
+      Math.ceil(this.alertas.length / this.itemsPorPagina)
+    );
+
+    if (this.paginaActual > this.totalPaginas) {
+      this.paginaActual = this.totalPaginas;
+    }
+
     const inicio = (this.paginaActual - 1) * this.itemsPorPagina;
     const fin = inicio + this.itemsPorPagina;
     this.alertasPaginadas = this.alertas.slice(inicio, fin);
+  }
+
+  cambiarPageSize(size: number): void {
+    this.itemsPorPagina = size;
+    this.paginaActual = 1;
+    this.actualizarPaginacion();
   }
 
   cambiarPagina(pagina: number): void {

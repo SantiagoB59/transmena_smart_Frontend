@@ -92,13 +92,14 @@
           <th>Proveedor</th>
           <th>Costo</th>
           <th>Soporte</th>
+          <th>Acciones</th>
         </tr>
 
       </thead>
 
       <tbody>
 
-        <tr *ngFor="let m of mantenimientos" class="table-row">
+        <tr *ngFor="let m of mantenimientos | paginate:page:pageSize" class="table-row">
 
           <!-- VEHÍCULO -->
           <td>
@@ -166,7 +167,7 @@
 
             <a
               *ngIf="m.soporte"
-              [href]="'https://transmenasmart.com/' + m.soporte"
+              [href]="apiUrl + '/' + m.soporte"
               target="_blank"
               class="action-link">
 
@@ -185,13 +186,34 @@
 
           </td>
 
+          <!-- ACCIONES -->
+          <td>
+            <div class="flex gap-3 justify-center">
+              <button
+                type="button"
+                class="btn-icon btn-icon-edit"
+                (click)="abrirModalEditar(m)"
+                title="Editar mantenimiento">
+                <i class="fas fa-edit"></i>
+              </button>
+
+              <button
+                type="button"
+                class="btn-icon btn-icon-delete"
+                (click)="eliminarMantenimiento(m)"
+                title="Eliminar mantenimiento">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </td>
+
         </tr>
 
         <!-- EMPTY -->
 
         <tr *ngIf="mantenimientos.length === 0">
 
-          <td colspan="8" class="empty-row">
+          <td colspan="9" class="empty-row">
 
             <i class="fas fa-tools"></i><br>
 
@@ -206,6 +228,15 @@
     </table>
 
   </div>
+
+  <app-pagination
+    [total]="mantenimientos.length"
+    [page]="page"
+    [pageSize]="pageSize"
+    label="mantenimientos"
+    (pageChange)="page = $event"
+    (pageSizeChange)="pageSize = $event">
+  </app-pagination>
 
 </div>
 
@@ -324,13 +355,22 @@
       <!-- KM -->
       <div class="form-group">
 
-        <label>Kilometraje actual</label>
+        <label>
+          Kilometraje actual
+          <span *ngIf="esCorrectivo" class="text-slate-500">(opcional)</span>
+        </label>
 
         <input type="number" [(ngModel)]="nuevo.km" class="form-input">
 
-        <small class="form-help">
-          Se carga automáticamente desde el GPS. Si el tablero del vehículo muestra otro valor puedes corregirlo; el
-          sistema recalibrará el kilometraje.
+        <small class="form-help" *ngIf="!esCorrectivo">
+          Se valida contra el último kilometraje verificado, el GPS y el
+          estimado. Si la lectura es sospechosa el sistema pedirá confirmación
+          antes de recalibrar.
+        </small>
+
+        <small class="form-help" *ngIf="esCorrectivo">
+          En un correctivo el kilometraje es solo para trazabilidad: no
+          recalibra el odómetro ni reinicia el ciclo del plan.
         </small>
 
       </div>

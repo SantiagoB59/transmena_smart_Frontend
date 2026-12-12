@@ -16,6 +16,8 @@ export class PlanItemComponent implements OnInit {
 
   planItems: any[] = [];
   filteredItems: any[] = [];
+  page = 1;
+  pageSize = 10;
 
   loading = false;
   saving = false;
@@ -108,6 +110,8 @@ export class PlanItemComponent implements OnInit {
   // FILTER
   // =========================
   filtrar(): void {
+
+    this.page = 1;
 
     this.filteredItems = this.planItems.filter(i => {
 
@@ -215,6 +219,10 @@ export class PlanItemComponent implements OnInit {
             console.error(err);
             this.error = 'Error creando mantenimiento';
             this.saving = false;
+          },
+
+          complete: () => {
+            this.saving = false;
           }
 
         });
@@ -236,6 +244,10 @@ export class PlanItemComponent implements OnInit {
       error: (err) => {
         console.error(err);
         this.error = 'Error actualizando mantenimiento';
+        this.saving = false;
+      },
+
+      complete: () => {
         this.saving = false;
       }
 

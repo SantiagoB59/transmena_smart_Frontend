@@ -150,10 +150,10 @@ $radius-sm: 0.75rem;
 // ── Stats grid ───────────────────────────────────────────────────────────
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   @media (max-width: 900px)  { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 480px)  { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  @media (max-width: 480px)  { grid-template-columns: 1fr; gap: 0.5rem; }
 }
 .stat-card {
   background: #fff;
@@ -399,7 +399,7 @@ tbody tr {
 .actions {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .action-btn {
@@ -1076,4 +1076,26 @@ tbody tr {
   .estado-modal .modal-actions {
     padding: 1rem;
   }
+}
+/* Congelar / reactivar sistema */
+.action-btn--freeze {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.action-btn--freeze:hover {
+  background: #334155;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.action-btn--freeze-on {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.action-btn--freeze-on:hover {
+  background: #b45309;
+  color: #ffffff;
+  transform: translateY(-1px);
 }

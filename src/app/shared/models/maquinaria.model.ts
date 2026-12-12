@@ -13,5 +13,7 @@ export interface Maquinaria {
 
   estado: string;
 
+  sistema_activo?: boolean;
+
   activo: boolean;
 }

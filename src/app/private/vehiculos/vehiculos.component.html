@@ -24,13 +24,9 @@
                 <div class="stat-value">{{ stats.operativos }}</div>
                 <div class="stat-label">Operativos</div>
             </div>
-            <div class="stat-card stat-card--orange">
-                <div class="stat-value">{{ stats.en_taller }}</div>
-                <div class="stat-label">En Taller</div>
-            </div>
             <div class="stat-card stat-card--red">
-                <div class="stat-value">{{ stats.inactivos }}</div>
-                <div class="stat-label">Inactivos</div>
+                <div class="stat-value">{{ stats.congelados || 0 }}</div>
+                <div class="stat-label">Congelados</div>
             </div>
         </div>
 
@@ -44,10 +40,9 @@
 
             <select [(ngModel)]="filtroEstado" [ngModelOptions]="{standalone: true}" (change)="cargarDatos()"
                 class="filter-select">
-                <option value="">Todos los estados</option>
-                <option value="OPERATIVO">Operativo</option>
-                <option value="TALLER">En Taller</option>
-                <option value="INACTIVO">Inactivo</option>
+                <option value="">Todos</option>
+                <option value="OPERATIVO">Operativos</option>
+                <option value="CONGELADO">Congelados</option>
             </select>
 
             <!-- 🔥 FILTRO AHORA POR ID -->
@@ -117,7 +112,7 @@
 
                             <th>Kilometraje</th>
 
-                            <th>Estado</th>
+                            <th>Sistema</th>
 
                             <th>GPS</th>
 
@@ -171,7 +166,7 @@
 
                         <!-- FILAS -->
 
-                        <tr *ngFor="let v of vehiculos; let i=index; trackBy: trackByPlaca" class="table-row" [ngClass]="{
+                        <tr *ngFor="let v of vehiculos | paginate:page:pageSize; let i=index; trackBy: trackByPlaca" class="table-row" [ngClass]="{
             'bg-white': i%2==0,
             'bg-gray-50': i%2!=0
           }">
@@ -251,9 +246,11 @@
 
                             <td>
 
-                                <span class="badge" [ngClass]="estadoClass(v.estado || 'OPERATIVO')">
+                                <span
+                                    class="badge"
+                                    [ngClass]="v.sistema_activo === false ? 'badge-inactivo' : 'badge-operativo'">
 
-                                    {{v.estado || 'OPERATIVO'}}
+                                    {{ v.sistema_activo === false ? 'CONGELADO' : 'OPERATIVO' }}
 
                                 </span>
 
@@ -291,10 +288,14 @@
                                     <i class="fas fa-edit"></i>
                                 </button>
 
-                                <!-- CAMBIAR ESTADO -->
-                                <button class="action-btn action-btn--state" (click)="abrirModalEstado(v)"
-                                    title="Cambiar estado">
-                                    <i class="fas fa-exchange-alt"></i>
+                                <!-- CAMBIAR ESTADO eliminado: ahora se controla con congelar/reactivar -->
+
+                                <button
+                                    class="action-btn"
+                                    [ngClass]="v.sistema_activo === false ? 'action-btn--freeze-on' : 'action-btn--freeze'"
+                                    (click)="cambiarSistema(v)"
+                                    [title]="v.sistema_activo === false ? 'Reactivar sistema' : 'Congelar sistema'">
+                                    <i class="fas" [ngClass]="v.sistema_activo === false ? 'fa-snowflake' : 'fa-pause-circle'"></i>
                                 </button>
 
                                 <button class="action-btn action-btn--delete" (click)="confirmarEliminar(v.placa)"
@@ -311,6 +312,15 @@
                 </table>
 
             </div>
+
+            <app-pagination
+              [total]="vehiculos.length"
+              [page]="page"
+              [pageSize]="pageSize"
+              label="vehículos"
+              (pageChange)="page = $event"
+              (pageSizeChange)="pageSize = $event">
+            </app-pagination>
 
         </div>
     </section>
@@ -442,6 +452,11 @@
                         <div class="form-field">
                             <label>KM Actual</label>
                             <input type="number" formControlName="km_actual">
+                            <small class="field-hint" *ngIf="modalMode === 'editar'">
+                                Para cambiar el kilometraje use el módulo
+                                <b>Verificación de kilometraje</b>. Allí se
+                                valida y se confirma el cambio.
+                            </small>
                         </div>
                     </div>
                 </div>

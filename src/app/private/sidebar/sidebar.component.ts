@@ -149,6 +149,18 @@ export class SidebarComponent {
           label: 'Mantenimientos realizados de Maquinaria',
           icon: 'fas fa-tools',
           route: '/dashboard/mantenimiento-maquinaria'
+        },
+        {
+          key: 'verificacion-km',
+          label: 'Verificación de kilometraje',
+          icon: 'fas fa-tachometer-alt',
+          route: '/dashboard/verificacion-km'
+        },
+        {
+          key: 'asociaciones',
+          label: 'Asociación tractomula / tanque',
+          icon: 'fas fa-link',
+          route: '/dashboard/asociaciones'
         }
       ]
     },
@@ -182,6 +194,12 @@ export class SidebarComponent {
       label: 'Reportes',
       icon: 'fas fa-file-excel',
       route: '/dashboard/reportes'
+    },
+    {
+      key: 'auditoria',
+      label: 'Auditoría',
+      icon: 'fas fa-history',
+      route: '/dashboard/auditoria'
     }
   ];
 
@@ -228,6 +246,12 @@ getClass(section: string) {
         return `${base} bg-yellow-50 text-yellow-700 ring-yellow-200`;
       case 'mantenimiento-maquinaria':
         return `${base} bg-cyan-50 text-cyan-700 ring-cyan-200`;
+      case 'verificacion-km':
+        return `${base} bg-indigo-50 text-indigo-700 ring-indigo-200`;
+      case 'asociaciones':
+        return `${base} bg-teal-50 text-teal-700 ring-teal-200`;
+      case 'auditoria':
+        return `${base} bg-slate-100 text-slate-700 ring-slate-300`;
       
       default:
         return '';

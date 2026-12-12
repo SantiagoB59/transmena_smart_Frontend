@@ -1,148 +1,132 @@
-<div class="content-view">
+<div class="app-page">
 
-  <div>
-    <button class="btn-back" (click)="volver()">
-  <span>←</span>
-  Volver
-</button>
+  <button class="btn-secondary" (click)="volver()">
+    <span>←</span>
+    Volver
+  </button>
 
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Verificación de kilometraje</h2>
+      <p class="page-subtitle">
+        Registre el kilometraje real reportado por cada vehículo para mantener
+        sincronizado el sistema.
+      </p>
+    </div>
+  </header>
 
-    <!-- HEADER -->
-    <header class="page-header">
+  <div class="info-box">
+    <div class="info-icon">🛡️</div>
 
+    <div class="info-content">
+      <h4>Control seguro del kilometraje</h4>
+
+      <p>
+        Antes de guardar, el sistema compara la lectura con el último
+        kilometraje verificado, con el odómetro GPS y con el estimado.
+        Si detecta una disminución, un salto imposible o una diferencia
+        grande, <strong>no guarda nada</strong> hasta que usted confirme
+        o indique un motivo autorizado (por ejemplo, cambio de odómetro).
+        Todo cambio queda registrado en auditoría.
+      </p>
+    </div>
+  </div>
+
+  <div *ngIf="mensaje" class="mensaje" [ngClass]="tipoMensaje">
+    <span class="icono">
+      {{ tipoMensaje === 'success' ? '✅' :
+      tipoMensaje === 'error' ? '❌' : '⚠️' }}
+    </span>
+
+    {{ mensaje }}
+  </div>
+
+  <!-- CARD -->
+  <div class="table-card">
+
+    <div class="table-card-header">
       <div>
-        <h2>Verificación de kilometraje</h2>
-
-        <p>
-          Registre el kilometraje real reportado por cada vehículo para mantener
-          sincronizado el sistema.
-        </p>
+        <h3>Vehículos pendientes</h3>
+        <span>{{ vehiculos.length }} registros</span>
       </div>
-
-    </header>
-
-    <div class="info-box">
-
-      <div class="info-icon">
-        📞
-      </div>
-
-      <div class="info-content">
-
-        <h4>Recomendación antes de actualizar el kilometraje</h4>
-
-        <p>
-          Antes de registrar un nuevo kilometraje, comuníquese con el conductor
-          responsable del vehículo para confirmar el <strong>kilometraje actual</strong>
-          indicado en el tablero. Una vez validada la información, ingrese el valor
-          real para mantener sincronizados los registros del sistema y el control de
-          mantenimiento de la flota.
-        </p>
-
-      </div>
-
-    </div>
-    <div *ngIf="mensaje" class="mensaje" [ngClass]="tipoMensaje">
-
-      <span class="icono">
-        {{ tipoMensaje === 'success' ? '✅' :
-        tipoMensaje === 'error' ? '❌' : '⚠️' }}
-      </span>
-
-      {{ mensaje }}
-
     </div>
 
-    <!-- CARD -->
-    <div class="card">
+    <div class="table-wrapper">
 
-      <div class="card-header">
+      <table *ngIf="vehiculos.length">
 
-        <div>
-          <h3>Vehículos pendientes</h3>
-          <span>{{ vehiculos.length }} registros</span>
-        </div>
+        <thead>
+          <tr>
+            <th>Placa</th>
+            <th>Marca / Modelo</th>
+            <th>Km verificado</th>
+            <th>Km estimado</th>
+            <th>Odómetro GPS</th>
+            <th>Última verificación</th>
+            <th>Nuevo Km</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
 
-      </div>
+        <tbody>
+          <tr *ngFor="let v of vehiculos | paginate:page:pageSize">
 
-      <div class="overflow-x-auto">
+            <td class="placa">
+              {{ v.placa }}
+            </td>
 
-        <table *ngIf="vehiculos.length">
+            <td>{{ v.marca }} {{ v.modelo }}</td>
 
-          <thead>
+            <td>
+              <span class="badge badge-warning">
+                {{ v.km_actual | number }}
+              </span>
+            </td>
 
-            <tr>
-              <th>Placa</th>
-              <th>Marca</th>
-              <th>Modelo</th>
-              <th>Km Sistema</th>
-              <th>Nuevo Km</th>
-              <th>Acción</th>
-            </tr>
+            <td>{{ v.km_estimado | number }}</td>
 
-          </thead>
+            <td>
+              {{ v.km_gps != null ? (v.km_gps | number) : '—' }}
+            </td>
 
-          <tbody>
+            <td>{{ v.ultima_verificacion_km || '—' }}</td>
 
-            <tr *ngFor="let v of vehiculos">
+            <td>
+              <input
+                type="number"
+                class="form-input km-input"
+                [(ngModel)]="v.nuevoKm"
+                placeholder="Ingrese km">
+            </td>
 
-              <td class="placa">
-                {{ v.placa }}
-              </td>
+            <td>
+              <button class="btn-primary" (click)="guardar(v)">
+                Guardar
+              </button>
+            </td>
 
-              <td>{{ v.marca }}</td>
+          </tr>
+        </tbody>
 
-              <td>{{ v.modelo }}</td>
+      </table>
 
+    </div>
 
-              <td>
+    <app-pagination
+      [total]="vehiculos.length"
+      [page]="page"
+      [pageSize]="pageSize"
+      label="vehículos"
+      (pageChange)="page = $event"
+      (pageSizeChange)="pageSize = $event">
+    </app-pagination>
 
-                <span class="badge badge-warning">
-                  {{ v.km_estimado | number }}
-                </span>
-
-              </td>
-
-              <td>
-
-                <input type="number" [(ngModel)]="v.nuevoKm" placeholder="Ingrese km">
-
-              </td>
-
-              <td>
-
-                <button class="btn-save" (click)="guardar(v)">
-
-                  Guardar
-
-                </button>
-
-              </td>
-
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <div class="empty-state" *ngIf="!loading && vehiculos.length === 0">
-
-        <div class="emoji">
-          ✅
-        </div>
-
-        <h3>No existen verificaciones pendientes</h3>
-
-        <p>
-          Todos los vehículos tienen su kilometraje actualizado.
-        </p>
-
-      </div>
-
+    <div class="empty-state" *ngIf="!loading && vehiculos.length === 0">
+      <div class="emoji">✅</div>
+      <h3>No existen verificaciones pendientes</h3>
+      <p>Todos los vehículos tienen su kilometraje actualizado.</p>
     </div>
 
   </div>
-
 </div>

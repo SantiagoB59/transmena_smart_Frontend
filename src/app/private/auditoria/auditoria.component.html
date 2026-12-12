@@ -1,0 +1,188 @@
+<div class="app-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div>
+      <h2 class="page-title">Auditoría de movimientos</h2>
+      <p class="page-subtitle">
+        Registro histórico de quién creó, modificó, eliminó o descargó
+        información en el sistema.
+      </p>
+    </div>
+  </header>
+
+  <!-- FILTROS -->
+  <div class="table-card">
+
+    <div class="table-card-header">
+      <div>
+        <h3>Filtros</h3>
+        <span>{{ total }} movimientos registrados</span>
+      </div>
+    </div>
+
+    <div class="filter-card grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <div class="md:col-span-3">
+        <label>Buscar</label>
+        <input
+          class="form-input"
+          [(ngModel)]="filtros.q"
+          (keyup.enter)="filtrar()"
+          placeholder="Usuario, descripción, ruta...">
+      </div>
+
+      <div>
+        <label>Módulo</label>
+        <select class="form-input" [(ngModel)]="filtros.modulo">
+          <option value="">Todos</option>
+          <option *ngFor="let m of opciones.modulos" [value]="m">
+            {{ m }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Acción</label>
+        <select class="form-input" [(ngModel)]="filtros.accion">
+          <option value="">Todas</option>
+          <option *ngFor="let a of opciones.acciones" [value]="a">
+            {{ a }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Desde</label>
+        <input type="date" class="form-input" [(ngModel)]="filtros.fecha_desde">
+      </div>
+
+      <div>
+        <label>Hasta</label>
+        <input type="date" class="form-input" [(ngModel)]="filtros.fecha_hasta">
+      </div>
+
+      <div class="flex items-end gap-3 md:col-span-2">
+        <button class="btn-primary" (click)="filtrar()">Buscar</button>
+        <button class="btn-secondary" (click)="limpiar()">Limpiar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LISTADO -->
+  <div class="table-card">
+
+    <div class="table-wrapper">
+
+      <table *ngIf="movimientos.length">
+
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Módulo</th>
+            <th>Descripción</th>
+            <th>IP</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let m of movimientos">
+
+            <td>{{ m.fecha | date:'short' }}</td>
+
+            <td>
+              {{ m.usuario_nombre || m.usuario_username || 'Sistema' }}
+              <div class="text-xs text-slate-500">{{ m.rol }}</div>
+            </td>
+
+            <td>
+              <span class="badge" [ngClass]="claseAccion(m.accion)">
+                {{ m.accion }}
+              </span>
+            </td>
+
+            <td>{{ m.modulo }}</td>
+
+            <td>{{ m.descripcion }}</td>
+
+            <td class="text-xs">{{ m.ip }}</td>
+
+            <td>
+              <button class="btn-secondary" (click)="verDetalle(m)">
+                Ver
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <div class="empty-state" *ngIf="!loading && movimientos.length === 0">
+        <div class="emoji">📝</div>
+        <h3>Sin movimientos</h3>
+        <p>No hay registros para los filtros seleccionados.</p>
+      </div>
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <app-pagination
+      [total]="total"
+      [page]="page"
+      [pageSize]="per_page"
+      label="movimientos"
+      (pageChange)="irPagina($event)"
+      (pageSizeChange)="cambiarPageSize($event)">
+    </app-pagination>
+  </div>
+
+  <!-- DETALLE -->
+  <div
+    *ngIf="detalle"
+    class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+    (click)="cerrarDetalle()">
+
+    <div
+      class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+      (click)="$event.stopPropagation()">
+
+      <div class="table-card-header">
+        <div>
+          <h3>Detalle del movimiento #{{ detalle.id }}</h3>
+          <span>{{ detalle.fecha | date:'medium' }}</span>
+        </div>
+        <button class="btn-secondary" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div class="md:col-span-2 text-sm text-slate-700">
+          <p><b>Usuario:</b> {{ detalle.usuario_nombre }} ({{ detalle.usuario_username }})</p>
+          <p><b>Rol:</b> {{ detalle.rol || '—' }}</p>
+          <p><b>Acción:</b> {{ detalle.accion }}</p>
+          <p><b>Módulo:</b> {{ detalle.modulo }}</p>
+          <p><b>Descripción:</b> {{ detalle.descripcion }}</p>
+          <p><b>Método / ruta:</b> {{ detalle.metodo }} {{ detalle.ruta }}</p>
+          <p><b>HTTP:</b> {{ detalle.status_code }}</p>
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">Datos antes</label>
+          <pre class="bg-slate-50 rounded-xl p-3 text-xs overflow-auto max-h-72 border border-slate-200">{{ formatearJson(detalle.datos_antes) }}</pre>
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">Datos después</label>
+          <pre class="bg-slate-50 rounded-xl p-3 text-xs overflow-auto max-h-72 border border-slate-200">{{ formatearJson(detalle.datos_despues) }}</pre>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

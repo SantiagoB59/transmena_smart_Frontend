@@ -14,7 +14,7 @@
       </button>
     </div>
 
-    <!-- STATS (MISMO DISEÑO VEHICULO) -->
+    <!-- STATS -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-value">{{ stats.total }}</div>
@@ -26,14 +26,9 @@
         <div class="stat-label">Operativas</div>
       </div>
 
-      <div class="stat-card stat-card--orange">
-        <div class="stat-value">{{ stats.en_taller }}</div>
-        <div class="stat-label">En Taller</div>
-      </div>
-
       <div class="stat-card stat-card--red">
-        <div class="stat-value">{{ stats.inactivos }}</div>
-        <div class="stat-label">Inactivas</div>
+        <div class="stat-value">{{ stats.congelados || 0 }}</div>
+        <div class="stat-label">Congeladas</div>
       </div>
     </div>
 
@@ -47,10 +42,9 @@
 
       <select [(ngModel)]="filtroEstado" (change)="cargarDatos()" class="filter-select">
 
-        <option value="">Todos los estados</option>
-        <option value="OPERATIVO">Operativo</option>
-        <option value="TALLER">En Taller</option>
-        <option value="INACTIVO">Inactivo</option>
+        <option value="">Todos</option>
+        <option value="OPERATIVO">Operativas</option>
+        <option value="CONGELADO">Congeladas</option>
       </select>
 
     </div>
@@ -76,7 +70,7 @@
               <th>Modelo</th>
               <th>Operador</th>
               <th>Horómetro</th>
-              <th>Estado</th>
+              <th>Sistema</th>
               <th class="text-center">Acciones</th>
             </tr>
           </thead>
@@ -97,7 +91,7 @@
               </td>
             </tr>
 
-            <tr *ngFor="let m of maquinaria" class="table-row">
+            <tr *ngFor="let m of maquinaria | paginate:page:pageSize" class="table-row">
 
               <!-- Código -->
               <td>
@@ -123,10 +117,12 @@
                 {{ m.horometro_actual | number:'1.0-0' }} h
               </td>
 
-              <!-- Estado -->
+              <!-- Sistema -->
               <td>
-                <span class="badge" [ngClass]="estadoClass(m.estado)">
-                  {{ m.estado }}
+                <span
+                  class="badge"
+                  [ngClass]="m.sistema_activo === false ? 'badge-inactivo' : 'badge-operativo'">
+                  {{ m.sistema_activo === false ? 'CONGELADO' : 'OPERATIVO' }}
                 </span>
               </td>
 
@@ -139,6 +135,14 @@
 
                 <button class="action-btn action-btn--edit" (click)="abrirEditar(m)" title="Editar">
                   <i class="fas fa-edit"></i>
+                </button>
+
+                <button
+                  class="action-btn"
+                  [ngClass]="m.sistema_activo === false ? 'action-btn--freeze-on' : 'action-btn--freeze'"
+                  (click)="cambiarSistema(m)"
+                  [title]="m.sistema_activo === false ? 'Reactivar sistema' : 'Congelar sistema'">
+                  <i class="fas" [ngClass]="m.sistema_activo === false ? 'fa-snowflake' : 'fa-pause-circle'"></i>
                 </button>
 
                 <button class="action-btn action-btn--delete" (click)="confirmarEliminar(m.id)" title="Eliminar">
@@ -154,6 +158,16 @@
         </table>
 
       </div>
+
+      <app-pagination
+        [total]="maquinaria.length"
+        [page]="page"
+        [pageSize]="pageSize"
+        label="máquinas"
+        (pageChange)="page = $event"
+        (pageSizeChange)="pageSize = $event">
+      </app-pagination>
+
     </div>
   </section>
 
@@ -230,16 +244,11 @@
 
           <div class="form-field">
             <label>Horómetro Actual *</label>
-            <input type="number" formControlName="horometro_actual">
-          </div>
-
-          <div class="form-field">
-            <label>Estado</label>
-            <select formControlName="estado">
-              <option value="OPERATIVA">Operativa</option>
-              <option value="TALLER">En Taller</option>
-              <option value="INACTIVA">Inactiva</option>
-            </select>
+            <input type="number" formControlName="horometro_actual"
+                [disabled]="modalMode === 'editar'">
+            <small class="form-help" *ngIf="modalMode === 'editar'">
+              El horómetro se actualiza desde Mantenimientos de maquinaria.
+            </small>
           </div>
 
         </div>

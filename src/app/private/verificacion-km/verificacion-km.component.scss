@@ -1,22 +1,7 @@
 /* ===========================
-   HEADER
+   ESTILOS ESPECÍFICOS DE VERIFICACIÓN
+   El resto del diseño viene del tema global (.app-page)
 =========================== */
-
-.page-header{
-  margin-bottom:2rem;
-}
-
-.page-header h2{
-  font-size:2rem;
-  font-weight:700;
-  color:#0f172a;
-}
-
-.page-header p{
-  margin-top:.5rem;
-  color:#64748b;
-  font-size:.95rem;
-}
 
 
 /* ===========================
@@ -466,4 +451,9 @@ input:focus{
 
   transform:translateX(-1px);
 
+}
+/* Input de kilometraje dentro de la tabla */
+.km-input {
+  max-width: 160px;
+  margin: 0 auto;
 }

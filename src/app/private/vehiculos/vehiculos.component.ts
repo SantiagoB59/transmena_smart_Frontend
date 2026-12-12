@@ -2,6 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { VehiculoService } from 'src/app/services/vehiculo.service';
 import {
+  construirCambios,
+  encodeCambios,
+  normalizarValor,
+} from 'src/app/shared/utils/cambios-confirmacion';
+import {
   DocumentoForm,
   EstadoVehiculo,
   FlotaStats,
@@ -21,7 +26,10 @@ type ModalMode = 'crear' | 'editar' | 'ver';
 export class VehiculosComponent implements OnInit {
 
   vehiculos: Vehiculo[] = [];
-  stats: FlotaStats = { total: 0, operativos: 0, en_taller: 0, inactivos: 0 };
+
+  page = 1;
+  pageSize = 10;
+  stats: FlotaStats = { total: 0, operativos: 0, congelados: 0, en_taller: 0, inactivos: 0 };
 
   loading = false;
   saving = false;
@@ -112,6 +120,7 @@ export class VehiculosComponent implements OnInit {
   cargarDatos(): void {
     //this.loading = true;
     this.error = '';
+    this.page = 1;
 
     this.svc.getStats().subscribe(s => this.stats = s);
 
@@ -219,6 +228,8 @@ export class VehiculosComponent implements OnInit {
       servicio: 'PUBLICO'
     });
 
+    this.form.get('km_actual')?.enable();
+
     this.camposDinamicos = [];
     this.documentos = [];
     this.previewUrl = null;
@@ -252,6 +263,9 @@ export class VehiculosComponent implements OnInit {
         estado: full.estado,
         notas: full.notas
       });
+
+      // El km solo se cambia desde Verificación de kilometraje.
+      this.form.get('km_actual')?.disable();
 
       // ==========================
       // 🖼 IMAGEN
@@ -447,6 +461,128 @@ export class VehiculosComponent implements OnInit {
   }
 
   // ================================
+  // CONGELAR / REACTIVAR SISTEMA
+  // ================================
+  cambiarSistema(v: any): void {
+    const congelar = v.sistema_activo !== false;
+
+    Swal.fire({
+      icon: congelar ? 'warning' : 'question',
+      title: congelar ? 'Congelar sistema' : 'Reactivar sistema',
+      html: congelar
+        ? `<p>El vehículo <b>${v.placa}</b> dejará de generar alertas y no
+           permitirá registrar mantenimientos ni cambios de kilometraje.</p>`
+        : `<p>El vehículo <b>${v.placa}</b> volverá a generar alertas y
+           permitirá registrar mantenimientos.</p>`,
+      showCancelButton: true,
+      confirmButtonText: congelar ? 'Sí, congelar' : 'Sí, reactivar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: congelar ? '#dc2626' : '#059669',
+      cancelButtonColor: '#64748b',
+      reverseButtons: true
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+
+      this.svc.cambiarSistema(v.placa, !congelar).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: congelar ? 'Sistema congelado' : 'Sistema reactivado',
+            timer: 1800,
+            showConfirmButton: false
+          });
+          this.cargarDatos();
+        },
+        error: (err) => {
+          Swal.fire(
+            'Error',
+            err?.error?.error || 'No se pudo cambiar el estado del sistema',
+            'error'
+          );
+        }
+      });
+    });
+  }
+
+  // ================================
+  // DETALLE DE CAMBIOS PARA CONFIRMACIÓN
+  // ================================
+  private construirDetalleCambios(values: any): string {
+
+    if (this.modalMode === 'crear') {
+      return encodeCambios([
+        {
+          campo: 'Nuevo vehículo',
+          antes: '—',
+          despues: values.placa || '',
+        },
+      ]);
+    }
+
+    const etiquetas: Record<string, string> = {
+      placa: 'Placa',
+      tipo_vehiculo_id: 'Tipo',
+      marca: 'Marca',
+      modelo: 'Modelo',
+      color: 'Color',
+      vin: 'VIN',
+      numero_chasis: 'Número de chasis',
+      numero_motor: 'Número de motor',
+      propietario: 'Propietario',
+      cc_propietario: 'Cédula del propietario',
+      conductor: 'Conductor',
+      cc_conductor: 'Cédula del conductor',
+      servicio: 'Servicio',
+      gps_id: 'GPS',
+      notas: 'Notas',
+    };
+
+    const cambios = construirCambios(
+      this.vehiculoSeleccionado || {},
+      values,
+      etiquetas,
+      {
+        tipo_vehiculo_id: (valor: any) => {
+          const tipo = this.tipos.find(
+            (t: any) => Number(t.id) === Number(valor)
+          );
+          return tipo ? tipo.nombre : valor;
+        },
+      }
+    );
+
+    // Campos dinámicos
+    this.camposDinamicos.forEach((campo: any) => {
+      const nombre = campo.nombre_campo;
+      if (!(nombre in values)) return;
+
+      const original = (this.vehiculoSeleccionado?.campos_dinamicos || [])
+        .find((c: any) => c.nombre === nombre);
+
+      const antes = normalizarValor(original?.valor);
+      const despues = normalizarValor(values[nombre]);
+
+      if (antes !== despues) {
+        cambios.push({
+          campo: nombre,
+          antes: antes || '—',
+          despues: despues || '—',
+        });
+      }
+    });
+
+    if (this.selectedFile) {
+      cambios.push({
+        campo: 'Foto',
+        antes: 'Foto anterior',
+        despues: 'Nueva foto',
+      });
+    }
+
+    return encodeCambios(cambios);
+  }
+
+  // ================================
   // GUARDAR
   // ================================
 
@@ -460,85 +596,76 @@ export class VehiculosComponent implements OnInit {
       return;
     }
 
-    // 🔥 CONFIRMACIÓN ANTES DE GUARDAR
-    Swal.fire({
-      title: '¿Guardar cambios?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Guardar',
-      cancelButtonText: 'Cancelar',
-      buttonsStyling: true // O borra esta línea por completo
+    this.saving = true;
 
-    }).then((result) => {
+    const formData = new FormData();
+    const values = this.form.getRawValue();
 
-      if (!result.isConfirmed) return;
+    const detalleConfirmacion = this.construirDetalleCambios(values);
 
-      this.saving = true;
+    Object.keys(values).forEach(k => {
+      // El kilometraje NO se envía desde la edición general.
+      // Tiene su propio módulo de verificación con confirmación.
+      if (k === 'km_actual') return;
 
-      // 🔥 LOADING
-      Swal.fire({
-        title: 'Guardando...',
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-      });
-
-      const formData = new FormData();
-      const values = this.form.getRawValue();
-
-      Object.keys(values).forEach(k => {
-        if (values[k] !== null && values[k] !== undefined) {
-          formData.append(k, values[k]);
-        }
-      });
-
-      formData.append('documentos', JSON.stringify(this.documentos));
-
-      const dinamicos: any[] = [];
-
-      this.camposDinamicos.forEach(c => {
-        dinamicos.push({
-          nombre: c.nombre_campo,
-          valor: this.form.get(c.nombre_campo)?.value || ''
-        });
-      });
-
-      formData.append('campos_dinamicos', JSON.stringify(dinamicos));
-
-      if (this.selectedFile) {
-        formData.append('foto', this.selectedFile);
+      if (values[k] !== null && values[k] !== undefined) {
+        formData.append(k, values[k]);
       }
+    });
 
-      const req = this.modalMode === 'crear'
-        ? this.svc.crear(formData)
-        : this.svc.actualizar(this.vehiculoSeleccionado!.placa, formData);
+    formData.append('documentos', JSON.stringify(this.documentos));
 
-      req.subscribe({
-        next: () => {
-          Swal.close();
+    const dinamicos: any[] = [];
 
-          Swal.fire({
-            icon: 'success',
-            title: 'Guardado',
-            text: 'Vehículo guardado correctamente'
-          });
-
-          this.cerrarModal();
-          this.cargarDatos();
-          this.saving = false;
-        },
-        error: () => {
-          Swal.close();
-
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: 'No se pudo guardar el vehículo'
-          });
-
-          this.saving = false;
-        }
+    this.camposDinamicos.forEach(c => {
+      dinamicos.push({
+        nombre: c.nombre_campo,
+        valor: this.form.get(c.nombre_campo)?.value || ''
       });
+    });
 
+    formData.append('campos_dinamicos', JSON.stringify(dinamicos));
+
+    if (this.selectedFile) {
+      formData.append('foto', this.selectedFile);
+    }
+
+    const req = this.modalMode === 'crear'
+      ? this.svc.crear(formData)
+      : this.svc.actualizar(
+          this.vehiculoSeleccionado!.placa,
+          formData,
+          detalleConfirmacion
+        );
+
+    req.subscribe({
+      next: () => {
+        Swal.close();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Guardado',
+          text: 'Vehículo guardado correctamente'
+        });
+
+        this.cerrarModal();
+        this.cargarDatos();
+        this.saving = false;
+      },
+      error: (err) => {
+        Swal.close();
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: err?.error?.error || 'No se pudo guardar el vehículo'
+        });
+
+        this.saving = false;
+      },
+      complete: () => {
+        this.saving = false;
+      }
     });
   }
 

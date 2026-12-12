@@ -4,17 +4,19 @@
     <!-- HEADER -->
     <!-- ========================================================= -->
 
-    <div class="mb-6">
+    <header class="page-header">
 
-      <h1 class="text-2xl lg:text-3xl font-black text-gray-800">
-        Centro de Reportes
-      </h1>
+      <div>
+        <h1 class="page-title">
+          Centro de Reportes
+        </h1>
 
-      <p class="text-gray-500 mt-1 text-sm lg:text-base">
-        Monitoreo corporativo de alertas, mantenimientos e indicadores HSEQ
-      </p>
+        <p class="page-subtitle">
+          Monitoreo corporativo de alertas, mantenimientos e indicadores HSEQ
+        </p>
+      </div>
 
-    </div>
+    </header>
 
 
     <!-- ========================================================= -->
@@ -169,6 +171,14 @@
 
               <option value="mensual">
                 Mensual
+              </option>
+
+              <option value="anual">
+                Anual
+              </option>
+
+              <option value="todos">
+                Todos
               </option>
 
               <option value="rango">
@@ -425,7 +435,7 @@
               </tr>
 
 
-              <tr *ngFor="let item of alertas; let i = index" class="transition duration-300 border-b" [ngClass]="{
+              <tr *ngFor="let item of alertas | paginate:pageAlertas:pageSizeAlertas; let i = index" class="transition duration-300 border-b" [ngClass]="{
                   'bg-white': i % 2 === 0,
                   'bg-gray-50': i % 2 !== 0
                 }">
@@ -526,6 +536,15 @@
 
         </div>
 
+        <app-pagination
+          [total]="alertas.length"
+          [page]="pageAlertas"
+          [pageSize]="pageSizeAlertas"
+          label="alertas"
+          (pageChange)="pageAlertas = $event"
+          (pageSizeChange)="pageSizeAlertas = $event">
+        </app-pagination>
+
       </div>
 
 
@@ -600,7 +619,7 @@
 
             <tbody>
 
-              <tr *ngFor="let item of mantenimientos; let i = index"
+              <tr *ngFor="let item of mantenimientos | paginate:pageMantenimientos:pageSizeMantenimientos; let i = index"
                 class="transition duration-300 border-b border-gray-100 hover:bg-red-50" [ngClass]="{
                   'bg-white': i % 2 === 0,
                   'bg-gray-50': i % 2 !== 0
@@ -717,6 +736,15 @@
 
         </div>
 
+        <app-pagination
+          [total]="mantenimientos.length"
+          [page]="pageMantenimientos"
+          [pageSize]="pageSizeMantenimientos"
+          label="mantenimientos"
+          (pageChange)="pageMantenimientos = $event"
+          (pageSizeChange)="pageSizeMantenimientos = $event">
+        </app-pagination>
+
       </div>
 
     </div>
@@ -786,6 +814,14 @@
 
             <option value="mensual">
               Mensual
+            </option>
+
+            <option value="anual">
+              Anual
+            </option>
+
+            <option value="todos">
+              Todos
             </option>
 
             <option value="rango">
@@ -1207,8 +1243,9 @@
 
           <br>
 
-          Alertas preventivas del período atendidas con mantenimiento
-          completado / alertas preventivas reportadas × 100.
+          Alertas preventivas y mantenimientos preventivos registrados
+          directamente, atendidos con mantenimiento completado /
+          total reportado × 100.
           Pendientes = reportados − ejecutados
 
         </div>
@@ -1227,7 +1264,8 @@
 
             <span>
               Ver registros preventivos
-              ({{ pendientesDetalle.preventivo.length }} pendientes)
+              ({{ registrosPorTipo.preventivo.reportados.length }} reportados ·
+              {{ pendientesDetalle.preventivo.length }} pendientes)
             </span>
 
             <span class="text-lg">
@@ -1544,8 +1582,9 @@
 
           <br>
 
-          Alertas correctivas del período cerradas con mantenimiento
-          completado / alertas correctivas reportadas × 100.
+          Alertas correctivas y correctivos registrados directamente
+          en el módulo de mantenimiento, cerrados con mantenimiento
+          completado / total reportado × 100.
           Pendientes = reportados − cerrados
 
         </div>
@@ -1564,7 +1603,8 @@
 
             <span>
               Ver registros correctivos
-              ({{ pendientesDetalle.correctivo.length }} pendientes)
+              ({{ registrosPorTipo.correctivo.reportados.length }} reportados ·
+              {{ pendientesDetalle.correctivo.length }} pendientes)
             </span>
 
             <span class="text-lg">
@@ -1838,8 +1878,9 @@
 
           <br>
 
-          Alertas de inspección del período atendidas con mantenimiento
-          completado / inspecciones reportadas × 100.
+          Alertas de inspección y mantenimientos de inspección
+          registrados directamente, atendidos con mantenimiento
+          completado / total reportado × 100.
           Pendientes = reportadas − ejecutadas
 
         </div>
@@ -1858,7 +1899,8 @@
 
             <span>
               Ver registros de inspecciones
-              ({{ pendientesDetalle.inspecciones.length }} pendientes)
+              ({{ registrosPorTipo.inspecciones.reportados.length }} reportados ·
+              {{ pendientesDetalle.inspecciones.length }} pendientes)
             </span>
 
             <span class="text-lg">

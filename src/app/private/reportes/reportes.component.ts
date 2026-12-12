@@ -35,8 +35,12 @@ export class ReportesComponent implements OnInit {
   // =====================================================
 
   alertas: any[] = [];
+  pageAlertas = 1;
+  pageSizeAlertas = 10;
 
   mantenimientos: any[] = [];
+  pageMantenimientos = 1;
+  pageSizeMantenimientos = 10;
 
   vehiculos: any[] = [];
 
@@ -217,7 +221,7 @@ export class ReportesComponent implements OnInit {
 
   filtros = {
 
-    tipo: 'mensual',
+    tipo: 'anual',
 
     categoria: '',
 
@@ -414,6 +418,7 @@ export class ReportesComponent implements OnInit {
   ): void {
 
     this.loading = true;
+    this.pageAlertas = 1;
 
     this.reportesService
       .getAlertas(filtros)
@@ -455,6 +460,8 @@ export class ReportesComponent implements OnInit {
   cargarMantenimientos(
     filtros: any = this.obtenerFiltrosEnviar()
   ): void {
+
+    this.pageMantenimientos = 1;
 
     this.reportesService
       .getMantenimientos(filtros)

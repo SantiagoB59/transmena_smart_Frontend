@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from 'src/environment/environment';
@@ -66,7 +66,8 @@ export class ViajesService {
   // ❌ ELIMINAR
   // =========================
   eliminar(id: number): Observable<any> {
-    return this.http.delete(`${this.base}/${id}`);
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete(`${this.base}/${id}`, { headers });
   }
 
   // =========================

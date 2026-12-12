@@ -1,0 +1,82 @@
+<div class="app-pagination" *ngIf="total > 0">
+
+  <div class="pagination-info">
+    Mostrando
+    <strong>{{ start }}</strong>
+    –
+    <strong>{{ end }}</strong>
+    de
+    <strong>{{ total }}</strong>
+    {{ label }}
+  </div>
+
+  <div class="pagination-controls">
+
+    <div class="pagination-size">
+      <label>
+        Filas:
+        <select
+          [ngModel]="pageSize"
+          (ngModelChange)="onPageSize($event)">
+          <option *ngFor="let size of pageSizeOptions" [ngValue]="size">
+            {{ size }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <div class="pagination-buttons">
+
+      <button
+        type="button"
+        class="page-btn"
+        (click)="go(1)"
+        [disabled]="currentPage === 1"
+        aria-label="Primera página">
+        «
+      </button>
+
+      <button
+        type="button"
+        class="page-btn"
+        (click)="go(currentPage - 1)"
+        [disabled]="currentPage === 1"
+        aria-label="Página anterior">
+        ‹
+      </button>
+
+      <ng-container *ngFor="let p of pages; trackBy: trackByIndex">
+        <span *ngIf="p === '...'" class="pagination-ellipsis">…</span>
+
+        <button
+          *ngIf="p !== '...'"
+          type="button"
+          class="page-btn"
+          [class.active]="p === currentPage"
+          (click)="go(p)"
+          [attr.aria-current]="p === currentPage ? 'page' : null">
+          {{ p }}
+        </button>
+      </ng-container>
+
+      <button
+        type="button"
+        class="page-btn"
+        (click)="go(currentPage + 1)"
+        [disabled]="currentPage === totalPages"
+        aria-label="Página siguiente">
+        ›
+      </button>
+
+      <button
+        type="button"
+        class="page-btn"
+        (click)="go(totalPages)"
+        [disabled]="currentPage === totalPages"
+        aria-label="Última página">
+        »
+      </button>
+
+    </div>
+  </div>
+</div>

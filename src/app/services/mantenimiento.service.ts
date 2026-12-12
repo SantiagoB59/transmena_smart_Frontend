@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -61,7 +61,25 @@ export class MantenimientoService {
   // CREAR
   // ==========================
   crear(data: FormData): Observable<Mantenimiento> {
-    return this.http.post<Mantenimiento>(this.base, data);
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.post<Mantenimiento>(this.base, data, { headers });
+  }
+
+  actualizar(id: number, data: any): Observable<Mantenimiento> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.put<Mantenimiento>(
+      `${this.base}/${id}`,
+      data,
+      { headers }
+    );
+  }
+
+  eliminar(id: number): Observable<any> {
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+    return this.http.delete(
+      `${this.base}/${id}`,
+      { headers }
+    );
   }
 
   // ==========================
@@ -151,11 +169,31 @@ porMaquinaria(id: number): Observable<any> {
 // ==========================
 crearMaquinaria(data: FormData): Observable<any> {
 
+  const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
   return this.http.post<any>(
     `${this.base}/maquinaria`,
-    data
+    data,
+    { headers }
   );
 
+}
+
+actualizarMaquinaria(id: number, data: any): Observable<any> {
+  const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+  return this.http.put<any>(
+    `${this.base}/maquinaria/${id}`,
+    data,
+    { headers }
+  );
+}
+
+eliminarMaquinaria(id: number): Observable<any> {
+  const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+  return this.http.delete<any>(
+    `${this.base}/maquinaria/${id}`,
+    { headers }
+  );
 }
 
 // ==========================

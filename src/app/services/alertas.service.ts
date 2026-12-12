@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
 
@@ -203,9 +203,12 @@ export class AlertasService {
 
   resolver(id: number) {
 
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
     return this.http.put(
       `${this.base}/${id}/resolver`,
-      {}
+      {},
+      { headers }
     );
   }
 
@@ -216,9 +219,12 @@ export class AlertasService {
 
   ignorar(id: number) {
 
+    const headers = new HttpHeaders({ 'X-Skip-Confirm': '1' });
+
     return this.http.put(
       `${this.base}/${id}/ignorar`,
-      {}
+      {},
+      { headers }
     );
   }
 

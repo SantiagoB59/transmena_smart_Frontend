@@ -225,7 +225,7 @@
 @media (max-width: 1024px) {
 
   .sidebar-container.expanded {
-    width: 260px !important;
+    width: 280px !important;
   }
 
   .menu-btn,
@@ -483,4 +483,196 @@
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+/* ============================================================
+   TEMA OSCURO DEL MENï¿½ LATERAL
+   ============================================================ */
+
+.sidebar-container {
+  background: linear-gradient(180deg, #0f172a 0%, #111827 55%, #1e293b 100%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.28) !important;
+}
+
+.header-section {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.header-section .logo-expanded span,
+.header-section .logo-expanded {
+  color: #f8fafc !important;
+}
+
+.header-section .toggle-btn {
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.header-section .toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Botones e iconos */
+.menu-btn,
+.logout-btn {
+  color: #cbd5e1 !important;
+}
+
+.menu-btn i,
+.logout-btn i,
+.menu-label,
+.logout-label {
+  color: inherit !important;
+}
+
+.menu-btn:hover,
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+/* Activos (desktop) */
+.menu-btn.shadow-sm,
+.menu-btn.bg-slate-100,
+.menu-btn.bg-emerald-50,
+.menu-btn.text-red-700,
+.menu-btn.text-orange-700,
+.menu-btn.text-blue-700,
+.menu-btn.text-green-700,
+.menu-btn.text-purple-700,
+.menu-btn.text-amber-700,
+.menu-btn.text-cyan-700,
+.menu-btn.text-yellow-700,
+.menu-btn.text-indigo-700,
+.menu-btn.text-teal-700 {
+  background: rgba(220, 38, 38, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 4px 0 0 #dc2626,
+    0 10px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+.menu-btn.shadow-sm i,
+.menu-btn.bg-slate-100 i {
+  color: #fca5a5 !important;
+  opacity: 1 !important;
+}
+
+/* Divisor */
+.border-t {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Logout */
+.logout-btn {
+  color: #fca5a5 !important;
+}
+
+.logout-btn:hover {
+  background: rgba(220, 38, 38, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* Scrollbar */
+.sidebar-container ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ============================================================
+   MOBILE: BARRA INFERIOR Y SUBMENï¿½ OSCUROS
+   ============================================================ */
+@media (max-width: 768px) {
+
+  .mobile-bottom-nav {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .bottom-btn {
+    color: #94a3b8 !important;
+  }
+
+  .bottom-btn i,
+  .bottom-btn span {
+    color: inherit !important;
+  }
+
+  .bottom-btn:hover {
+    color: #ffffff !important;
+  }
+
+  .bottom-btn.bg-slate-100,
+  .bottom-btn.bg-emerald-50,
+  .bottom-btn.shadow-sm {
+    color: #ffffff !important;
+    background: rgba(220, 38, 38, 0.18) !important;
+  }
+
+  .bottom-btn.bg-slate-100 i,
+  .bottom-btn.bg-emerald-50 i,
+  .bottom-btn.shadow-sm i {
+    color: #fca5a5 !important;
+  }
+
+  .logout-mobile {
+    color: #fca5a5 !important;
+  }
+
+  .mobile-submenu {
+    background: #111827 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .mobile-submenu-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #e2e8f0 !important;
+  }
+
+  .mobile-submenu-btn i,
+  .mobile-submenu-btn span {
+    color: inherit !important;
+  }
+
+  .mobile-submenu-btn:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+  }
+
+  .mobile-submenu-btn.bg-slate-100,
+  .mobile-submenu-btn.bg-emerald-50,
+  .mobile-submenu-btn.shadow-sm {
+    background: rgba(220, 38, 38, 0.18) !important;
+    color: #ffffff !important;
+  }
+}
+
+/* ============================================================
+   ALINEACIÓN IZQUIERDA DEL MENÚ EXPANDIDO
+   ============================================================ */
+.sidebar-container:not(.collapsed) .menu-btn,
+.sidebar-container:not(.collapsed) .logout-btn {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+.sidebar-container:not(.collapsed) .menu-btn i,
+.sidebar-container:not(.collapsed) .logout-btn i {
+  width: 1.6rem;
+  min-width: 1.6rem;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.sidebar-container:not(.collapsed) .menu-label,
+.sidebar-container:not(.collapsed) .logout-label {
+  text-align: left !important;
+}
+
+.sidebar-container:not(.collapsed) .header-section .logo-expanded {
+  text-align: left !important;
 }
