@@ -11,7 +11,19 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
-    const token = localStorage.getItem('token');
+    const tokenGuardado = (localStorage.getItem('token') || '').trim();
+
+    const token =
+      tokenGuardado &&
+      tokenGuardado !== 'null' &&
+      tokenGuardado !== 'undefined'
+        ? tokenGuardado
+        : '';
+
+    if (!token && tokenGuardado) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    }
 
     const peticion = token
       ? req.clone({
@@ -24,10 +36,11 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(peticion).pipe(
       catchError((error) => {
 
-        // Token vencido, inválido o de otro ambiente:
-        // se limpia la sesión y se vuelve al login.
+        // 401: token vencido, inválido o de otro ambiente.
+        // 422: token corrupto o firmado con otro secreto (backend antiguo).
+        // En ambos casos se limpia la sesión y se vuelve al login.
         if (
-          error?.status === 401 &&
+          (error?.status === 401 || error?.status === 422) &&
           !req.url.includes('/api/auth/login') &&
           !req.url.includes('/api/auth/register')
         ) {
